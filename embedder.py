@@ -1,24 +1,15 @@
-# 向量工具：把文本变成数字向量，意思相近的文本向量也相近
-import os
+# 向量工具：本地模型把文本变成向量，不走网络，检索从 2 秒降到毫秒级
 import math
-from dotenv import load_dotenv
-from openai import OpenAI
 
-load_dotenv()
+from fastembed import TextEmbedding
 
-client = OpenAI(
-    api_key=os.getenv("GEMINI_API_KEY"),
-    base_url="https://generativelanguage.googleapis.com/v1beta/openai/",
-)
+# 中文小模型，首次运行自动下载约 100MB，之后离线可用
+_model = TextEmbedding(model_name="BAAI/bge-small-zh-v1.5")
 
 
 def embed(texts):
-    """把一组文本变成向量列表"""
-    response = client.embeddings.create(
-        model="gemini-embedding-001",
-        input=texts,
-    )
-    return [item.embedding for item in response.data]
+    """把一组文本变成向量列表（本地计算）"""
+    return [vec.tolist() for vec in _model.embed(texts)]
 
 
 def cosine_similarity(a, b):
@@ -30,12 +21,14 @@ def cosine_similarity(a, b):
 
 
 if __name__ == "__main__":
+    import time
     sentences = [
         "焊接顺序会影响船体分段的变形控制",
         "装配焊接的先后次序关系到结构变形",
         "今天天气晴朗适合出门散步",
     ]
+    t0 = time.time()
     vectors = embed(sentences)
-    print(f"每条文本变成 {len(vectors[0])} 个数字的向量")
+    print(f"每条文本变成 {len(vectors[0])} 个数字的向量，耗时 {time.time() - t0:.2f} 秒")
     print(f"第1句 vs 第2句相似度：{cosine_similarity(vectors[0], vectors[1]):.3f}")
     print(f"第1句 vs 第3句相似度：{cosine_similarity(vectors[0], vectors[2]):.3f}")

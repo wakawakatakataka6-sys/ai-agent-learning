@@ -144,6 +144,31 @@ def save_report(question, sub_questions, report, evaluation):
     return filename
 
 
+def run_research(question):
+    """网页版入口：跑完整研究流程，返回报告和自评"""
+    sub_questions = split_question(question)
+    sources, seen_urls, seen_titles = [], set(), set()
+    collect_sources([s["search_query"] for s in sub_questions], sources, seen_urls, seen_titles)
+    read_sources(sources)
+    report = write_report(question, sources_to_text(sources))
+    evaluation = evaluate_report(question, sub_questions, report)
+    if evaluation["coverage"] < 8 and evaluation["missing"]:
+        followup_queries = plan_followup_searches(evaluation["missing"])
+        added = collect_sources(followup_queries, sources, seen_urls, seen_titles)
+        if added > 0:
+            read_sources(sources)
+            report = write_report(question, sources_to_text(sources))
+            evaluation = evaluate_report(question, sub_questions, report)
+    filename = save_report(question, sub_questions, report, evaluation)
+    return {
+        "sub_questions": [s["question"] for s in sub_questions],
+        "source_count": len(sources),
+        "report": report,
+        "evaluation": evaluation,
+        "saved_to": filename,
+    }
+
+
 if __name__ == "__main__":
     question = input("你想研究什么问题？")
 

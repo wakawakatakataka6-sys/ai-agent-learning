@@ -70,6 +70,19 @@ def retrieve(question, chunks, top_k=3):
     return scored[:top_k]
 
 
+def answer_question(question, chunks, history=None):
+    """网页版入口：检索 + 带出处回答，返回 (回答, 来源列表)"""
+    results = retrieve(question, chunks, top_k=3)
+    context = ""
+    for i, (score, chunk) in enumerate(results, start=1):
+        context += f"[{i}]（来源：{chunk['source']}）\n{chunk['text']}\n\n"
+    messages = [{"role": "system", "content": ANSWER_PROMPT}]
+    messages += (history or [])[-6:]
+    messages.append({"role": "user", "content": f"文档片段：\n{context}\n问题：{question}"})
+    sources = [{"score": round(s, 3), "source": c["source"]} for s, c in results]
+    return chat(messages), sources
+
+
 if __name__ == "__main__":
     chunks = load_index()
     print(f"知识库共 {len(chunks)} 块。输入问题，输入 q 退出。")

@@ -25,7 +25,8 @@ def transcribe(filename="recording.wav"):
     audio, rate = sf.read(filename, dtype="float32")
     if audio.ndim > 1:
         audio = audio[:, 0]
-    segments, info = model.transcribe(audio, language="zh", initial_prompt="以下是简体中文的焊接工艺问题。")
+    # beam_size=1 贪心解码，比默认 beam 5 快很多，短句准确率影响小
+    segments, info = model.transcribe(audio, language="zh", beam_size=1, vad_filter=True, initial_prompt="以下是简体中文的焊接工艺问题。厚板焊接预热，层间温度，焊缝，板材翘曲，分段退焊，对接焊缝，角焊缝。退出。再见。")
     return "".join(segment.text for segment in segments)
 
 
