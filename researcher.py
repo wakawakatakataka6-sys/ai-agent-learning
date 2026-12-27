@@ -1,4 +1,4 @@
-# 研究 Agent v3：拆问题 -> 搜索 -> 读全文 -> 报告 -> 自评 -> 保存文件
+# 研究 Agent v4：拆问题 -> 搜索 -> 读全文 -> 报告 -> 自评 -> 反思补搜 -> 保存
 import os
 import json
 import time
@@ -22,6 +22,11 @@ EVAL_PROMPT = """你是一个严格的研究报告评审。用户会给你研究
 评分标准：coverage 看子问题是否都答了，citation 看来源标注是否充分可信，
 depth 看内容是否有具体细节而非泛泛而谈。"""
 
+REFLECT_PROMPT = """你是一个研究规划助手。报告评审指出了缺失内容，
+请针对每个缺失点生成一个英文搜索词，用于补搜资料。
+只返回 JSON，不要其他文字，格式如下：
+{"search_queries": ["english search keywords 1", "english search keywords 2"]}"""
+
 
 def write_report(question, sources_text):
     """根据搜索资料生成带来源标注的报告"""
@@ -41,8 +46,17 @@ def evaluate_report(question, sub_questions, report):
     return json.loads(raw)
 
 
+def plan_followup_searches(missing):
+    """根据自评指出的缺失，生成补搜的英文搜索词"""
+    raw = chat([
+        {"role": "system", "content": REFLECT_PROMPT},
+        {"role": "user", "content": "缺失内容：\n" + "\n".join(f"- {m}" for m in missing)},
+    ])
+    return json.loads(raw)["search_queries"]
+
+
 def search_with_retry(query):
-    """搜索一个子问题，结果太少就等几秒重试一次"""
+    """搜索一个问题，结果太少就等几秒重试一次"""
     results = search_web(query, max_results=3)
     if len(results) < 2:
         print("    结果太少，等 3 秒重试...")
@@ -51,6 +65,53 @@ def search_with_retry(query):
         if len(retry) > len(results):
             results = retry
     return results
+
+
+def collect_sources(queries, sources, seen_urls, seen_titles):
+    """对一组搜索词逐个搜索，去重后追加到 sources，返回新增数量"""
+    added = 0
+    for query in queries:
+        print(f"  搜索：{query}")
+        results = search_with_retry(query)
+        print(f"    得到 {len(results)} 条")
+        for r in results:
+            title_key = r["title"].strip().lower()[:60]
+            if r["href"] not in seen_urls and title_key not in seen_titles:
+                seen_urls.add(r["href"])
+                seen_titles.add(title_key)
+                sources.append(r)
+                added += 1
+        time.sleep(2)  # 别搜太快，避免被限流
+    return added
+
+
+def read_sources(sources):
+    """读取还没有正文的来源网页全文，读不到就用摘要兜底"""
+    for s in sources:
+        if "content" in s:
+            continue
+        full_text = fetch_page(s["href"], max_chars=2000)
+        if full_text:
+            s["content"] = full_text
+            print(f"  已读：{s['title'][:50]}（{len(full_text)} 字）")
+        else:
+            s["content"] = s["body"]
+            print(f"  读不到全文，用摘要：{s['title'][:50]}")
+
+
+def sources_to_text(sources):
+    """把资料编号拼成文本，喂给 AI 写报告"""
+    text = ""
+    for i, s in enumerate(sources, start=1):
+        text += f"[{i}] {s['title']}\n{s['href']}\n{s['content']}\n\n"
+    return text
+
+
+def print_evaluation(evaluation, label):
+    print(f"  {label}覆盖度：{evaluation['coverage']}/10，来源：{evaluation['citation']}/10，深度：{evaluation['depth']}/10")
+    if evaluation["missing"]:
+        print(f"  缺失：{'; '.join(evaluation['missing'])}")
+    print(f"  总评：{evaluation['comment']}")
 
 
 def save_report(question, sub_questions, report, evaluation):
@@ -86,58 +147,44 @@ def save_report(question, sub_questions, report, evaluation):
 if __name__ == "__main__":
     question = input("你想研究什么问题？")
 
-    print("\n[1/5] 拆解问题...")
+    print("\n[1/6] 拆解问题...")
     sub_questions = split_question(question)
     for i, sub in enumerate(sub_questions, start=1):
         print(f"  {i}. {sub['question']}")
 
-    print("\n[2/5] 逐个搜索...")
-    sources = []
-    seen_urls = set()
-    seen_titles = set()
-    for sub in sub_questions:
-        print(f"  搜索：{sub['search_query']}")
-        results = search_with_retry(sub["search_query"])
-        print(f"    得到 {len(results)} 条")
-        for r in results:
-            # 按链接和标题去重，避免同一篇文章重复出现
-            title_key = r["title"].strip().lower()[:60]
-            if r["href"] not in seen_urls and title_key not in seen_titles:
-                seen_urls.add(r["href"])
-                seen_titles.add(title_key)
-                sources.append(r)
-        time.sleep(2)  # 别搜太快，避免被限流
+    sources, seen_urls, seen_titles = [], set(), set()
 
+    print("\n[2/6] 逐个搜索...")
+    collect_sources([s["search_query"] for s in sub_questions], sources, seen_urls, seen_titles)
     print(f"  去重后共 {len(sources)} 条资料")
 
-    print("\n[3/5] 读取网页全文...")
-    for s in sources:
-        full_text = fetch_page(s["href"], max_chars=2000)
-        if full_text:
-            s["content"] = full_text
-            print(f"  已读：{s['title'][:50]}（{len(full_text)} 字）")
-        else:
-            s["content"] = s["body"]  # 读不到全文就用搜索摘要兜底
-            print(f"  读不到全文，用摘要：{s['title'][:50]}")
+    print("\n[3/6] 读取网页全文...")
+    read_sources(sources)
 
-    # 把资料编号拼成文本，喂给 AI 写报告
-    sources_text = ""
-    for i, s in enumerate(sources, start=1):
-        sources_text += f"[{i}] {s['title']}\n{s['href']}\n{s['content']}\n\n"
+    print("\n[4/6] 生成报告...")
+    report = write_report(question, sources_to_text(sources))
 
-    print("\n[4/5] 生成报告...")
-    report = write_report(question, sources_text)
+    print("\n[5/6] 自评报告质量...")
+    evaluation = evaluate_report(question, sub_questions, report)
+    print_evaluation(evaluation, "初版")
+
+    # 反思补搜：覆盖度不够且有明确缺失时，针对缺失补搜一轮再重写
+    if evaluation["coverage"] < 8 and evaluation["missing"]:
+        print("\n[6/6] 反思补搜...")
+        followup_queries = plan_followup_searches(evaluation["missing"])
+        added = collect_sources(followup_queries, sources, seen_urls, seen_titles)
+        print(f"  补搜新增 {added} 条资料，共 {len(sources)} 条")
+        if added > 0:
+            read_sources(sources)
+            print("  根据全部资料重写报告...")
+            report = write_report(question, sources_to_text(sources))
+            evaluation = evaluate_report(question, sub_questions, report)
+            print_evaluation(evaluation, "补搜后")
+    else:
+        print("\n[6/6] 覆盖度达标，无需补搜")
+
     print("\n" + "=" * 60)
     print(report)
-
-    print("\n[5/5] 自评报告质量...")
-    evaluation = evaluate_report(question, sub_questions, report)
-    print(f"  覆盖度：{evaluation['coverage']}/10")
-    print(f"  来源标注：{evaluation['citation']}/10")
-    print(f"  内容深度：{evaluation['depth']}/10")
-    if evaluation["missing"]:
-        print(f"  缺失：{'; '.join(evaluation['missing'])}")
-    print(f"  总评：{evaluation['comment']}")
 
     filename = save_report(question, sub_questions, report, evaluation)
     print(f"\n报告已保存到 {filename}")
