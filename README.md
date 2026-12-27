@@ -25,4 +25,4 @@
 - `splitter.py`：问题拆解器，把大问题拆成子问题并生成英文搜索词
 - `searcher.py`：免费网页搜索工具，多引擎兜底
 - `reader.py`：网页全文阅读工具，提取正文去噪音
-- `researcher.py`：研究 Agent v2，拆解 -> 搜索 -> 读全文 -> 带来源报告
+- `researcher.py`：研究 Agent v3，拆解 -> 搜索 -> 读全文 -> 报告 -> 自评 -> 保存到 reports/

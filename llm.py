@@ -2,7 +2,7 @@
 import os
 import time
 from dotenv import load_dotenv
-from openai import OpenAI, InternalServerError, APIConnectionError
+from openai import OpenAI, InternalServerError, APIConnectionError, RateLimitError
 
 load_dotenv()
 
@@ -37,7 +37,7 @@ def chat(messages):
                     messages=messages,
                 )
                 return response.choices[0].message.content
-            except (InternalServerError, APIConnectionError) as e:
+            except (InternalServerError, APIConnectionError, RateLimitError) as e:
                 last_error = e
                 print(f"{provider['name']} 服务器忙，第 {attempt + 1} 次重试中...")
                 time.sleep(5)

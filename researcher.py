@@ -1,5 +1,8 @@
-# 研究 Agent v2：拆问题 -> 搜索 -> 读网页全文 -> 生成带来源的报告
+# 研究 Agent v3：拆问题 -> 搜索 -> 读全文 -> 报告 -> 自评 -> 保存文件
+import os
+import json
 import time
+from datetime import datetime
 
 from llm import chat
 from splitter import split_question
@@ -12,6 +15,13 @@ REPORT_PROMPT = """你是一个研究分析师。根据用户的问题和提供�
 2. 只使用资料里有的信息，不要编造
 3. 最后附上来源列表，列出编号和网址"""
 
+EVAL_PROMPT = """你是一个严格的研究报告评审。用户会给你研究问题、子问题列表和报告。
+请评估报告质量，只返回 JSON，不要其他文字，格式如下：
+{"coverage": 0到10的分数, "citation": 0到10的分数, "depth": 0到10的分数,
+ "missing": ["报告没答好的子问题或缺失内容"], "comment": "一句话总评"}
+评分标准：coverage 看子问题是否都答了，citation 看来源标注是否充分可信，
+depth 看内容是否有具体细节而非泛泛而谈。"""
+
 
 def write_report(question, sources_text):
     """根据搜索资料生成带来源标注的报告"""
@@ -19,6 +29,16 @@ def write_report(question, sources_text):
         {"role": "system", "content": REPORT_PROMPT},
         {"role": "user", "content": f"研究问题：{question}\n\n搜索资料：\n{sources_text}"},
     ])
+
+
+def evaluate_report(question, sub_questions, report):
+    """让 AI 评审自己的报告，返回评分字典"""
+    sub_text = "\n".join(f"{i}. {s['question']}" for i, s in enumerate(sub_questions, 1))
+    raw = chat([
+        {"role": "system", "content": EVAL_PROMPT},
+        {"role": "user", "content": f"研究问题：{question}\n\n子问题：\n{sub_text}\n\n报告：\n{report}"},
+    ])
+    return json.loads(raw)
 
 
 def search_with_retry(query):
@@ -33,15 +53,45 @@ def search_with_retry(query):
     return results
 
 
+def save_report(question, sub_questions, report, evaluation):
+    """把报告和评估保存成 Markdown 文件，返回文件路径"""
+    os.makedirs("reports", exist_ok=True)
+    filename = datetime.now().strftime("reports/report-%Y%m%d-%H%M%S.md")
+    sub_text = "\n".join(f"{i}. {s['question']}" for i, s in enumerate(sub_questions, 1))
+    content = f"""# 研究报告
+
+**问题**：{question}
+
+## 子问题
+
+{sub_text}
+
+## 报告
+
+{report}
+
+## 自评
+
+- 覆盖度：{evaluation['coverage']}/10
+- 来源标注：{evaluation['citation']}/10
+- 内容深度：{evaluation['depth']}/10
+- 缺失：{'; '.join(evaluation['missing']) if evaluation['missing'] else '无'}
+- 总评：{evaluation['comment']}
+"""
+    with open(filename, "w", encoding="utf-8") as f:
+        f.write(content)
+    return filename
+
+
 if __name__ == "__main__":
     question = input("你想研究什么问题？")
 
-    print("\n[1/4] 拆解问题...")
+    print("\n[1/5] 拆解问题...")
     sub_questions = split_question(question)
     for i, sub in enumerate(sub_questions, start=1):
         print(f"  {i}. {sub['question']}")
 
-    print("\n[2/4] 逐个搜索...")
+    print("\n[2/5] 逐个搜索...")
     sources = []
     seen_urls = set()
     seen_titles = set()
@@ -60,7 +110,7 @@ if __name__ == "__main__":
 
     print(f"  去重后共 {len(sources)} 条资料")
 
-    print("\n[3/4] 读取网页全文...")
+    print("\n[3/5] 读取网页全文...")
     for s in sources:
         full_text = fetch_page(s["href"], max_chars=2000)
         if full_text:
@@ -75,7 +125,19 @@ if __name__ == "__main__":
     for i, s in enumerate(sources, start=1):
         sources_text += f"[{i}] {s['title']}\n{s['href']}\n{s['content']}\n\n"
 
-    print("\n[4/4] 生成报告...")
+    print("\n[4/5] 生成报告...")
     report = write_report(question, sources_text)
     print("\n" + "=" * 60)
     print(report)
+
+    print("\n[5/5] 自评报告质量...")
+    evaluation = evaluate_report(question, sub_questions, report)
+    print(f"  覆盖度：{evaluation['coverage']}/10")
+    print(f"  来源标注：{evaluation['citation']}/10")
+    print(f"  内容深度：{evaluation['depth']}/10")
+    if evaluation["missing"]:
+        print(f"  缺失：{'; '.join(evaluation['missing'])}")
+    print(f"  总评：{evaluation['comment']}")
+
+    filename = save_report(question, sub_questions, report, evaluation)
+    print(f"\n报告已保存到 {filename}")
