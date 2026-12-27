@@ -67,13 +67,13 @@ def search_with_retry(query):
     return results
 
 
-def collect_sources(queries, sources, seen_urls, seen_titles):
+def collect_sources(queries, sources, seen_urls, seen_titles, progress=print):
     """对一组搜索词逐个搜索，去重后追加到 sources，返回新增数量"""
     added = 0
     for query in queries:
-        print(f"  搜索：{query}")
+        progress(f"🔍 搜索：{query}")
         results = search_with_retry(query)
-        print(f"    得到 {len(results)} 条")
+        progress(f"　得到 {len(results)} 条")
         for r in results:
             title_key = r["title"].strip().lower()[:60]
             if r["href"] not in seen_urls and title_key not in seen_titles:
@@ -85,7 +85,7 @@ def collect_sources(queries, sources, seen_urls, seen_titles):
     return added
 
 
-def read_sources(sources):
+def read_sources(sources, progress=print):
     """读取还没有正文的来源网页全文，读不到就用摘要兜底"""
     for s in sources:
         if "content" in s:
@@ -93,10 +93,10 @@ def read_sources(sources):
         full_text = fetch_page(s["href"], max_chars=2000)
         if full_text:
             s["content"] = full_text
-            print(f"  已读：{s['title'][:50]}（{len(full_text)} 字）")
+            progress(f"📖 已读：{s['title'][:50]}")
         else:
             s["content"] = s["body"]
-            print(f"  读不到全文，用摘要：{s['title'][:50]}")
+            progress(f"📄 用摘要：{s['title'][:50]}")
 
 
 def sources_to_text(sources):
@@ -144,21 +144,31 @@ def save_report(question, sub_questions, report, evaluation):
     return filename
 
 
-def run_research(question):
-    """网页版入口：跑完整研究流程，返回报告和自评"""
+def run_research(question, progress=print):
+    """网页版入口：跑完整研究流程，每一步通过 progress 实时推送"""
+    progress("🧩 拆解问题...")
     sub_questions = split_question(question)
+    for i, s in enumerate(sub_questions, 1):
+        progress(f"　{i}. {s['question']}")
     sources, seen_urls, seen_titles = [], set(), set()
-    collect_sources([s["search_query"] for s in sub_questions], sources, seen_urls, seen_titles)
-    read_sources(sources)
+    collect_sources([s["search_query"] for s in sub_questions], sources, seen_urls, seen_titles, progress)
+    progress(f"📚 共收集 {len(sources)} 条资料，开始读全文...")
+    read_sources(sources, progress)
+    progress("✍️ 生成报告...")
     report = write_report(question, sources_to_text(sources))
+    progress("🧪 自评报告质量...")
     evaluation = evaluate_report(question, sub_questions, report)
+    progress(f"　覆盖度 {evaluation['coverage']}/10，来源 {evaluation['citation']}/10，深度 {evaluation['depth']}/10")
     if evaluation["coverage"] < 8 and evaluation["missing"]:
+        progress("🔁 覆盖度不够，反思补搜...")
         followup_queries = plan_followup_searches(evaluation["missing"])
-        added = collect_sources(followup_queries, sources, seen_urls, seen_titles)
+        added = collect_sources(followup_queries, sources, seen_urls, seen_titles, progress)
         if added > 0:
-            read_sources(sources)
+            progress(f"📚 补搜新增 {added} 条，共 {len(sources)} 条，读全文并重写...")
+            read_sources(sources, progress)
             report = write_report(question, sources_to_text(sources))
             evaluation = evaluate_report(question, sub_questions, report)
+            progress(f"　补搜后覆盖度 {evaluation['coverage']}/10，来源 {evaluation['citation']}/10，深度 {evaluation['depth']}/10")
     filename = save_report(question, sub_questions, report, evaluation)
     return {
         "sub_questions": [s["question"] for s in sub_questions],

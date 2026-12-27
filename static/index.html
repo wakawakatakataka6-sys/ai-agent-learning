@@ -51,6 +51,7 @@
       <button class="go" id="researchBtn">开始研究</button>
     </div>
     <div class="hint">它会自己拆问题、搜索、读网页全文、写报告、自评、补搜，通常需要几分钟。</div>
+    <div id="researchProgress"></div>
     <div id="researchOut"></div>
   </section>
   <section id="voice">
@@ -93,10 +94,28 @@ $('researchBtn').onclick = async () => {
   $('researchBtn').disabled = true;
   let sec = 0;
   const timer = setInterval(() => $('researchBtn').textContent = '研究中 ' + (++sec) + ' 秒', 1000);
+  $('researchProgress').innerHTML = '<div class="card" id="progressCard"></div>';
+  $('researchOut').innerHTML = '';
   try {
-    const r = await fetch('/api/research', { method: 'POST', headers: {'Content-Type': 'application/json'},
+    const r = await fetch('/api/research/stream', { method: 'POST', headers: {'Content-Type': 'application/json'},
       body: JSON.stringify({ question: q }) });
-    const d = await r.json();
+    const reader = r.body.getReader();
+    const decoder = new TextDecoder();
+    let buf = '', d = null;
+    while (true) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      buf += decoder.decode(value, { stream: true });
+      const parts = buf.split('\n\n');
+      buf = parts.pop();
+      for (const part of parts) {
+        if (!part.startsWith('data: ')) continue;
+        const ev = JSON.parse(part.slice(6));
+        if (ev.type === 'progress') $('progressCard').textContent += ev.msg + '\n';
+        if (ev.type === 'done') d = ev.result;
+        if (ev.type === 'error') throw new Error(ev.msg);
+      }
+    }
     const ev = d.evaluation;
     $('researchOut').innerHTML = '<div class="card"><b>子问题</b>\n' +
       d.sub_questions.map((s, i) => (i+1) + '. ' + s).join('\n') +
