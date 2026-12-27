@@ -34,7 +34,7 @@ def read_pdf(filepath):
 
 def build_index():
     """读取 docs/ 和 reports/ 下所有文档（Markdown 和 PDF），切分并向量化"""
-    files = glob.glob("docs/*.md") + glob.glob("reports/*.md") + glob.glob("docs/*.pdf")
+    files = glob.glob("docs/*.md") + glob.glob("docs/*.txt") + glob.glob("reports/*.md") + glob.glob("docs/*.pdf")
     chunks = []
     for filepath in files:
         if filepath.endswith(".pdf"):

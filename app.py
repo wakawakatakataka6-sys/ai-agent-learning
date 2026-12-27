@@ -1,14 +1,17 @@
-# 网页版整合：研究 Agent + 知识库问答 + 语音助手，一个页面全搞定
+# 网页版整合：研究 Agent + 知识库问答（可上传文档）+ 语音助手，一个页面全搞定
 # 运行：py -m uvicorn app:app --port 8000，然后浏览器打开 http://127.0.0.1:8000
 import json
 import queue
 import threading
 
-from fastapi import FastAPI
+import os
+import shutil
+
+from fastapi import FastAPI, UploadFile, File, HTTPException
 from fastapi.responses import FileResponse, StreamingResponse
 from pydantic import BaseModel
 
-from rag import load_index, answer_question
+from rag import load_index, answer_question, build_index
 from researcher import run_research
 
 app = FastAPI(title="AI 产品研发工作台")
@@ -64,6 +67,20 @@ def research_stream(req: ResearchRequest):
                 break
 
     return StreamingResponse(gen(), media_type="text/event-stream")
+
+
+@app.post("/api/upload")
+def upload(file: UploadFile = File(...)):
+    """上传文档进知识库：保存到 docs/ 并重建索引"""
+    global chunks
+    name = os.path.basename(file.filename or "")
+    if not name.lower().endswith((".pdf", ".md", ".txt")):
+        raise HTTPException(400, "只支持 PDF、Markdown、TXT 文件")
+    os.makedirs("docs", exist_ok=True)
+    with open(os.path.join("docs", name), "wb") as f:
+        shutil.copyfileobj(file.file, f)
+    chunks = build_index()
+    return {"filename": name, "chunks": len(chunks)}
 
 
 @app.get("/api/status")

@@ -11,3 +11,4 @@ edge-tts
 miniaudio
 fastapi
 uvicorn
+python-multipart
