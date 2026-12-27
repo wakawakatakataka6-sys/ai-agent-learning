@@ -12,7 +12,7 @@
 ## 进度
 
 - [x] 阶段 0：开发环境（Python / VS Code / Git）、第一段代码、第一次调用 Gemini API、推送到 GitHub
-- [ ] 阶段 1：AI 研究 Agent
+- [ ] 阶段 1：AI 研究 Agent（进行中：拆解、搜索、带来源报告已跑通）
 - [ ] 阶段 2：知识库 RAG
 - [ ] 阶段 3：实时语音助手
 - [ ] 阶段 4：整合与上线
@@ -21,3 +21,7 @@
 
 - `hello.py`：第一段 Python 代码
 - `ask_ai.py`：调用 Gemini API 提问（Key 放在 `.env` 里，不提交到仓库）
+- `llm.py`：统一模型调用层，Gemini 优先、DeepSeek 兜底
+- `splitter.py`：问题拆解器，把大问题拆成子问题并生成英文搜索词
+- `searcher.py`：免费网页搜索工具，多引擎兜底
+- `researcher.py`：研究 Agent v1，拆解 -> 搜索 -> 带来源报告
