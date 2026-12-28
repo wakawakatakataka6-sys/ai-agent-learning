@@ -65,7 +65,13 @@ def load_index():
 def retrieve(question, chunks, top_k=3):
     """把问题向量化，找最相关的 top_k 个文档块"""
     question_vector = embed([question])[0]
-    scored = [(cosine_similarity(question_vector, c["vector"]), c) for c in chunks]
+    # 混合检索：语义相似度 + 关键词命中加成（专有名词/数字更准）
+    terms = [t for t in question.replace('？',' ').replace('?',' ').split() if len(t) >= 2]
+    def score(c):
+        s = cosine_similarity(question_vector, c["vector"])
+        hits = sum(1 for t in terms if t in c["text"])
+        return s + 0.05 * hits
+    scored = [(score(c), c) for c in chunks]
     scored.sort(key=lambda x: x[0], reverse=True)
     return scored[:top_k]
 

@@ -2,3 +2,6 @@
 __pycache__/
 .venv/
 index.json
+usage.jsonl
+checkins.log
+static/index_old.html

@@ -68,12 +68,14 @@ def search_with_retry(query):
 
 
 def collect_sources(queries, sources, seen_urls, seen_titles, progress=print):
-    """对一组搜索词逐个搜索，去重后追加到 sources，返回新增数量"""
+    """并行搜索一组搜索词，去重后追加到 sources，返回新增数量"""
+    from concurrent.futures import ThreadPoolExecutor
+    progress(f"🔍 并行搜索 {len(queries)} 个方向...")
+    with ThreadPoolExecutor(max_workers=min(5, len(queries) or 1)) as pool:
+        all_results = list(pool.map(search_with_retry, queries))
     added = 0
-    for query in queries:
-        progress(f"🔍 搜索：{query}")
-        results = search_with_retry(query)
-        progress(f"　得到 {len(results)} 条")
+    for query, results in zip(queries, all_results):
+        progress(f"　{query}：{len(results)} 条")
         for r in results:
             title_key = r["title"].strip().lower()[:60]
             if r["href"] not in seen_urls and title_key not in seen_titles:
@@ -81,7 +83,6 @@ def collect_sources(queries, sources, seen_urls, seen_titles, progress=print):
                 seen_titles.add(title_key)
                 sources.append(r)
                 added += 1
-        time.sleep(2)  # 别搜太快，避免被限流
     return added
 
 

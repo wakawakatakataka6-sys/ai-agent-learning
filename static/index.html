@@ -1,167 +1,287 @@
 <!DOCTYPE html>
-<html lang="zh-CN">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>AI 产品研发工作台</title>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>船厂工艺智能平台</title><script>window.onerror=function(m,s,l){document.addEventListener('DOMContentLoaded',function(){var d=document.createElement('div');d.style.cssText='position:fixed;top:0;left:0;right:0;background:#7f1d1d;color:#fff;padding:12px;z-index:999;font-size:14px';d.textContent='页面脚本出错：'+m+'（第'+l+'行）';document.body.appendChild(d);});};</script>
 <style>
-  body { font-family: system-ui, "Microsoft YaHei", sans-serif; margin: 0; background: #0f172a; color: #e2e8f0; }
-  header { padding: 20px 24px 0; }
-  h1 { margin: 0 0 4px; font-size: 22px; }
-  .sub { color: #94a3b8; font-size: 13px; }
-  nav { display: flex; gap: 8px; padding: 16px 24px 0; }
-  nav button { background: #1e293b; color: #cbd5e1; border: 1px solid #334155; padding: 10px 18px; border-radius: 10px 10px 0 0; cursor: pointer; font-size: 15px; }
-  nav button.active { background: #f97316; color: #fff; border-color: #f97316; }
-  main { padding: 20px 24px 40px; max-width: 860px; }
-  section { display: none; }
-  section.active { display: block; }
-  .row { display: flex; gap: 8px; }
-  input[type=text] { flex: 1; padding: 12px 14px; border-radius: 10px; border: 1px solid #334155; background: #1e293b; color: #f1f5f9; font-size: 15px; }
-  button.go { background: #f97316; color: #fff; border: 0; padding: 12px 22px; border-radius: 10px; font-size: 15px; cursor: pointer; }
-  button.go:disabled { opacity: .5; }
-  .card { background: #1e293b; border: 1px solid #334155; border-radius: 12px; padding: 16px 18px; margin-top: 14px; white-space: pre-wrap; line-height: 1.7; }
-  .src { color: #94a3b8; font-size: 12px; margin-top: 10px; }
-  .hint { color: #94a3b8; font-size: 13px; margin-top: 10px; }
-  #micBtn { width: 120px; height: 120px; border-radius: 50%; border: 0; background: #f97316; color: #fff; font-size: 17px; cursor: pointer; margin: 24px auto; display: block; }
-  #micBtn.listening { background: #dc2626; animation: pulse 1.2s infinite; }
-  @keyframes pulse { 50% { transform: scale(1.06); } }
-</style>
-</head>
-<body>
-<header>
-  <h1>AI 产品研发工作台</h1>
-  <div class="sub">研究 Agent · 知识库问答 · 语音助手 <span id="status"></span></div>
-</header>
+*{box-sizing:border-box}body{margin:0;font-family:"Segoe UI",system-ui,"Microsoft YaHei",sans-serif;background:#0b0d10;color:#eceff3;display:flex;min-height:100vh}
+aside{width:232px;flex:none;border-right:1px solid rgba(255,255,255,.08);padding:24px 14px;display:flex;flex-direction:column;position:sticky;top:0;height:100vh}
+.logo b{font-size:16px;display:block}.logo span{font-size:11px;color:#8a929c}
+.group{font-size:11px;letter-spacing:.18em;color:#6b7280;margin:22px 10px 8px}
+nav button{display:flex;align-items:center;gap:10px;width:100%;text-align:left;background:none;border:0;color:#aeb6c0;padding:11px 12px;border-radius:10px;font-size:14.5px;cursor:pointer}
+nav button:hover{background:rgba(255,255,255,.05);color:#fff}nav button.active{background:rgba(255,255,255,.09);color:#fff}
+nav svg{width:18px;height:18px;flex:none}
+.foot{margin-top:auto;font-size:12px;color:#7c8590;line-height:1.8;border-top:1px solid rgba(255,255,255,.08);padding-top:12px}
+main{flex:1;max-width:1120px;margin:0 auto;padding:32px 36px 60px;width:100%}
+.top{display:flex;align-items:baseline;gap:14px;border-bottom:1px solid rgba(255,255,255,.08);padding-bottom:16px;margin-bottom:22px}
+.top h2{margin:0;font-size:25px;letter-spacing:-.02em}.top .desc{color:#8a929c;font-size:13px}.live{margin-left:auto;color:#34d399;font-size:12px}
+section{display:none}section.active{display:block}
+.row{display:flex;gap:10px;align-items:center}
+input[type=text]{flex:1;background:#14181d;border:1px solid rgba(255,255,255,.12);color:#eceff3;border-radius:12px;padding:13px 15px;font-size:15px;outline:none;min-width:0}
+input[type=text]:focus{border-color:rgba(255,255,255,.4)}
+button.go{background:#eceff3;color:#0b0d10;border:0;border-radius:12px;padding:13px 22px;font-size:14.5px;font-weight:600;cursor:pointer;white-space:nowrap}
+button.go:disabled{opacity:.45}button.ghost{background:none;color:#aeb6c0;border:1px solid rgba(255,255,255,.15);border-radius:12px;padding:12px 16px;cursor:pointer;white-space:nowrap}
+button.round{width:44px;height:44px;flex:none;border-radius:50%;background:none;border:1px solid rgba(255,255,255,.18);color:#eceff3;font-size:18px;cursor:pointer}
+.card{background:#12161b;border:1px solid rgba(255,255,255,.08);border-radius:14px;padding:16px 19px;margin-top:14px;line-height:1.75;font-size:15px;white-space:pre-wrap;overflow-wrap:anywhere}
+.card.user{margin-left:auto;max-width:78%;width:fit-content;background:#eceff3;color:#0b0d10;border-radius:16px 16px 5px 16px;padding:11px 16px}
+.card.bot{margin-right:auto;max-width:92%;border-radius:16px 16px 16px 5px}
+.card h4{margin:.7em 0 .35em}.card li{margin:.25em 0}.card a{color:#7dd3fc;text-decoration:none}.card hr{border:0;border-top:1px solid rgba(255,255,255,.14);margin:16px 0}
+.hint{color:#7c8590;font-size:13px;margin-top:11px;line-height:1.6}.src{color:#7c8590;font-size:12px;margin-top:10px}
+.log{font-family:Consolas,monospace;font-size:13px;color:#9fd8b4;background:#0e1116;white-space:pre-wrap}
+details summary{cursor:pointer;color:#7c8590;font-size:12.5px;padding:8px 2px}
+.chat{max-width:860px;margin:0 auto}.composer{position:sticky;bottom:18px;background:#0b0d10;padding:10px 0 4px}
+canvas{width:100%;height:auto;background:#0d1117;border:1px solid rgba(255,255,255,.08);border-radius:14px;margin-top:14px}
+.bar{height:4px;background:rgba(255,255,255,.12);border-radius:2px;margin-top:14px;overflow:hidden}.bar i{display:block;height:100%;background:#f2a541;transition:width .4s}
+.checkin{width:100%;margin-top:12px;background:#eceff3;color:#111;border:0;border-radius:14px;padding:16px;font-size:16px;font-weight:700;cursor:pointer}
+label.strict{display:flex;gap:5px;align-items:center;font-size:13px;color:#aeb6c0;white-space:nowrap;cursor:pointer}
+#animStep .card{font-size:16px;border-left:3px solid #f2a541}
+/* 科学布局：作业指导双栏一屏，左画布右步骤 */
+main{max-width:1320px}#anim.active{display:grid;grid-template-columns:1fr 1fr 1fr;gap:0 16px;align-items:start}#animCanvas{grid-column:1/-1}.bar{grid-column:1/-1}
+#anim .row:first-child,#anim .hint,#animProgress{grid-column:1/-1}
+#animCanvas{grid-column:1}.bar{grid-column:1}
+#animControls{grid-column:2;grid-row:4;margin-top:14px!important}
+#animStep{grid-column:2;grid-row:5}#checkinBtn{grid-column:2;grid-row:6}
+#animControls button{flex:1;padding:15px 10px;font-size:15px}button.round{flex:none!important;width:46px;height:46px}
+#animCanvas{grid-row:4}.bar{grid-row:5}#animStep{grid-row:4;align-self:start;margin-top:78px}#checkinBtn{grid-row:4;align-self:start;margin-top:300px}
+/* 对话空状态与节奏 */
+#agentOut:empty::before{content:'问工艺、查规范、让我记住偏好或写文件——直接说就行';display:block;text-align:center;color:#6b7280;padding:70px 20px;font-size:15px}
+.chat{min-height:calc(100vh - 210px);display:flex;flex-direction:column}#agentOut{flex:1}.composer{position:sticky;bottom:0;background:linear-gradient(transparent,#0b0d10 22%);padding-top:26px}
+/* 审查/研究：结果卡片限宽可读 */
+#teamOut,#researchOut{max-width:920px}
+#teamOut .card:first-child{border-left:3px solid #34d399}
+/* 系统：卡片网格 */
+#sysOut{display:grid;grid-template-columns:1fr 1fr;gap:14px}#sysOut .card{margin-top:0}
+/* 全站统一：按钮触控尺寸、焦点可见、滚动条 */
+button{min-height:44px}button:focus-visible,input:focus-visible{outline:2px solid #f2a541;outline-offset:2px}
+::-webkit-scrollbar{width:9px}::-webkit-scrollbar-thumb{background:rgba(255,255,255,.16);border-radius:5px}
+body{font-size:16px}.top h2{font-size:28px}.top .desc{font-size:14px}.logo b{font-size:17px}nav button{font-size:15px}.group{font-size:12px}.card{font-size:16px;line-height:1.8}.card h4{font-size:17px}input[type=text]{font-size:16px}button.go,button.ghost{font-size:15px}.hint{font-size:13.5px}.src{font-size:12.5px}.foot{font-size:12.5px}#animStep .card{font-size:17px}
+#animCanvas{grid-column:1/-1!important;width:100%!important}.bar{grid-column:1/-1!important}#animControls{grid-column:1!important;grid-row:6!important;margin-top:14px!important}#animStep{grid-column:2/4!important;grid-row:6!important;margin-top:0!important}#checkinBtn{grid-column:1/-1!important;grid-row:7!important;margin-top:14px!important}
+#anim.active{display:block!important}#animCanvas{display:block;width:100%!important;height:auto}#animControls{display:flex;gap:10px;margin-top:14px}#animControls button{flex:1}#animStep{margin-top:14px}#checkinBtn{margin-top:14px!important}
+@media(max-width:1100px){#anim.active{grid-template-columns:1fr}#animControls,#animStep,#checkinBtn{grid-column:1;grid-row:auto}#sysOut{grid-template-columns:1fr}}
+@media(max-width:820px){aside{width:64px;padding:18px 8px}.logo span,.group,nav button span,.foot{display:none}main{padding:20px 16px 50px}.top .desc{display:none}}
+</style></head><body>
+<aside>
+<div class="logo"><b>船厂工艺</b><span>AI 副驾驶 · 智能平台</span></div>
 <nav>
-  <button data-tab="ask" class="active">知识库问答</button>
-  <button data-tab="research">研究 Agent</button>
-  <button data-tab="voice">语音助手</button>
+<div class="group">生产管线</div>
+<button data-tab="drawing" class="active"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M9 21V9"/></svg><span>图纸工坊</span></button>
+<button data-tab="anim"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="m12 3 9 5-9 5-9-5 9-5z"/><path d="m3 13 9 5 9-5"/></svg><span>分段装配动画</span></button>
+<button data-tab="drawing" style="display:none"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M9 21V9"/></svg><span>图纸工坊</span></button>
+<div class="group">智能助手</div>
+<button data-tab="agent"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg><span>对话助手</span></button>
+<div class="group">工艺审查</div>
+<button data-tab="team"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0M16 4.6a3.5 3.5 0 0 1 0 6.8M17.5 14.2a6.5 6.5 0 0 1 4 5.8"/></svg><span>团队审查</span></button>
+<button data-tab="research"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg><span>深度研究</span></button>
+<div class="group">系统</div>
+<button data-tab="system"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="3"/><path d="M19 12a7 7 0 0 0-.1-1.2l2-1.6-2-3.4-2.4 1a7 7 0 0 0-2-1.2L14 3h-4l-.5 2.6a7 7 0 0 0-2 1.2l-2.4-1-2 3.4 2 1.6A7 7 0 0 0 5 12c0 .4 0 .8.1 1.2l-2 1.6 2 3.4 2.4-1a7 7 0 0 0 2 1.2L10 21h4l.5-2.6a7 7 0 0 0 2-1.2l2.4 1 2-3.4-2-1.6c.06-.4.1-.8.1-1.2z"/></svg><span>系统管理</span></button>
 </nav>
+<div class="foot"><span id="status">连接中…</span><br>DeepSeek 主力 · Gemini 兜底</div>
+</aside>
 <main>
-  <section id="ask" class="active">
-    <div class="row">
-      <input type="text" id="askInput" placeholder="问知识库，比如：厚板焊接为什么要预热？">
-      <button class="go" id="askBtn">提问</button>
-    </div>
-    <div class="row" style="margin-top:12px">
-      <input type="file" id="uploadInput" accept=".pdf,.md,.txt" style="flex:1;color:#cbd5e1">
-      <button class="go" id="uploadBtn">上传进知识库</button>
-    </div>
-    <div class="hint" id="uploadHint">支持 PDF / Markdown / TXT，上传后自动切分、向量化，马上能问。</div>
-    <div id="askOut"></div>
-  </section>
-  <section id="research">
-    <div class="row">
-      <input type="text" id="researchInput" placeholder="研究一个问题，比如：船厂装配动画产品怎么做？">
-      <button class="go" id="researchBtn">开始研究</button>
-    </div>
-    <div class="hint">它会自己拆问题、搜索、读网页全文、写报告、自评、补搜，通常需要几分钟。</div>
-    <div id="researchProgress"></div>
-    <div id="researchOut"></div>
-  </section>
-  <section id="voice">
-    <button id="micBtn">点我说话</button>
-    <div class="hint" style="text-align:center">点按钮开始说话，说完自动提问并语音回答（需 Chrome/Edge 浏览器）</div>
-    <div id="voiceOut"></div>
-  </section>
+<div class="top"><h2 id="pageTitle">图纸工坊</h2><span class="desc" id="pageDesc">图纸识别到全流程制作动画的六阶段管线</span><span class="live">● 系统运行中</span></div>
+
+<section id="anim">
+<div class="row"><input type="text" id="animInput" value="一个船体底部双层底分段：底板、两根纵向龙骨、三道横向肋板、左右舷侧板、甲板边板"><button class="round mic" data-for="animInput" title="语音输入">🎤</button><button class="go" id="animBtn">生成动画</button><button class="ghost" id="drawingBtn">上传图纸识别</button><input type="file" id="drawingInput" accept="image/*" hidden></div>
+<div class="hint">支持模板：双层底分段（可写 12x8、三根龙骨、四道肋板）、舷侧分段。坐标由公式计算，校验合格才渲染。</div>
+<div id="animProgress"></div>
+<canvas id="animCanvas" width="980" height="600" style="width:100%;height:auto" ></canvas>
+<div class="bar"><i id="animBar" style="width:0"></i></div>
+<div class="row" id="animControls" style="margin-top:12px"><button class="go" id="animPlay">▶ 播放</button><button class="ghost" id="animPrev">上一步</button><button class="ghost" id="animNext">下一步</button></div>
+<div id="animStep"></div>
+<button class="checkin" id="checkinBtn" style="display:none">本步完成打卡</button>
+</section>
+
+<section id="drawing" class="active"><div class="row"><button class="ghost" id="drawingBtn2">上传图纸（可多选）</button><button class="go" id="drawingStart" disabled>启动六阶段管线</button><input type="file" id="drawingInput2" accept="image/*,.pdf" multiple hidden><span id="drawingCount" class="hint"></span><button class="ghost" onclick="window._allFiles=[];clearFiles();document.getElementById('drawingCount').textContent='';document.getElementById('fileRegistry').innerHTML='';document.getElementById('pipeOut').innerHTML='';document.getElementById('drawingStart').disabled=true">清空任务</button></div><div id="fileRegistry"></div><div class="row"></div><div class="hint">图纸识别 → 3D 构件 → DAP 装配约束组装 → 顺序智能演练 → 工序工艺要求 → 全流程动画。每阶段产出结构化数据，校验合格才进下一阶段。</div><div id="pipeOut"></div></section>
+<section id="agent"><div class="chat">
+<div id="agentOut"></div><div id="agentProgress"></div>
+<div class="composer"><div class="row">
+<button class="round" id="attachBtn" title="上传文档进知识库">＋</button>
+<input type="text" id="agentInput" placeholder="问工艺、查规范、搜最新信息，或让我记事、写文件…">
+<button class="round mic" data-for="agentInput" data-send="agentBtn" title="语音输入">🎤</button>
+<button class="go" id="agentBtn">发送</button><button class="ghost" id="agentClear">新话题</button>
+</div><div class="row" style="margin-top:8px"><label class="strict"><input type="checkbox" id="strictKb">仅查知识库（不搜网，带出处）</label><span class="hint" id="uploadHint" style="margin:0">点 ＋ 上传 PDF/TXT 进知识库</span></div></div>
+<input type="file" id="uploadInput" accept=".pdf,.md,.txt" hidden>
+</div></section>
+
+<section id="team">
+<div class="row"><input type="text" id="teamInput" placeholder="作业问题，比如：厚板对接焊怎么施工？分段吊装要注意什么？"><button class="round mic" data-for="teamInput">🎤</button><button class="go" id="teamBtn">审查</button></div>
+<div class="hint">工艺工程师、安全员、质检员并行审查并互相挑错，生产主管汇总成作业指导。</div>
+<div id="teamProgress"></div><div id="teamOut"></div>
+</section>
+
+<section id="research">
+<div class="row"><input type="text" id="researchInput" placeholder="研究一个问题，比如：船厂装配动画产品怎么做？"><button class="round mic" data-for="researchInput">🎤</button><button class="go" id="researchBtn">开始研究</button></div>
+<div class="hint">拆问题、并行搜索、读全文、写报告、自评、补搜，通常需要几分钟。</div>
+<div id="researchProgress"></div><div id="researchOut"></div>
+</section>
+
+<section id="system">
+<div id="sysOut"><div class="card">加载中…</div></div>
+<div class="row" style="margin-top:14px"><button class="ghost" id="sysRefresh">刷新</button><button class="ghost" id="sysRebuild">重建知识库索引</button></div>
+</section>
 </main>
 <script>
-const $ = id => document.getElementById(id);
-document.querySelectorAll('nav button').forEach(b => b.onclick = () => {
-  document.querySelectorAll('nav button').forEach(x => x.classList.remove('active'));
-  document.querySelectorAll('section').forEach(x => x.classList.remove('active'));
-  b.classList.add('active');
-  $(b.dataset.tab).classList.add('active');
-});
-fetch('/api/status').then(r => r.json()).then(d => $('status').textContent = '· 知识库 ' + d.chunks + ' 块');
-let history = [];
-async function ask(question) {
-  const r = await fetch('/api/ask', { method: 'POST', headers: {'Content-Type': 'application/json'},
-    body: JSON.stringify({ question, history }) });
-  const d = await r.json();
-  history.push({ role: 'user', content: question }, { role: 'assistant', content: d.answer });
-  return d;
+const $=id=>document.getElementById(id);
+const META={anim:['分段装配动画','按步骤看装配与焊接，干一步打卡一步'],drawing:['图纸工坊','图纸识别到全流程制作动画的六阶段管线'],agent:['对话助手','查知识库、搜网、调工具，支持连续对话与语音'],team:['团队审查','三方并行审查、交叉挑错、主管汇总'],research:['深度研究','拆解 · 搜索 · 读全文 · 报告 · 自评 · 补搜'],system:['系统管理','知识库文档、模型用量、运行状态']};
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{document.querySelectorAll('nav button').forEach(x=>x.classList.remove('active'));document.querySelectorAll('section').forEach(x=>x.classList.remove('active'));b.classList.add('active');$(b.dataset.tab).classList.add('active');$('pageTitle').textContent=META[b.dataset.tab][0];$('pageDesc').textContent=META[b.dataset.tab][1];if(b.dataset.tab==='system')loadSystem();});
+function md(t){let s=String(t).trim().replace(/&/g,'&amp;').replace(/</g,'&lt;');s=s.replace(/\n{3,}/g,'\n\n').replace(/^---+$/gm,'<hr>').replace(/^#{1,3} (.+)$/gm,'<h4>$1</h4>').replace(/\[(.+)\]\((https?:[^)]+)\)/g,'<a href="$2" target="_blank">$1</a>').replace(/\*\*(.+?)\*\*/g,'<b>$1</b>').replace(/\*([^*]+)\*/g,'<i>$1</i>').replace(/`([^`]+)`/g,'<code>$1</code>').replace(/^- (.+)$/gm,'<li>$1</li>').replace(/^\d+\. (.+)$/gm,'<li>$1</li>');return s;}
+async function stream(url,body,onProgress){const r=await fetch(url,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});const reader=r.body.getReader(),dec=new TextDecoder();let buf='',result=null;while(true){const{done,value}=await reader.read();if(done)break;buf+=dec.decode(value,{stream:true});const parts=buf.split('\n\n');buf=parts.pop();for(const p of parts){if(!p.startsWith('data: '))continue;const ev=JSON.parse(p.slice(6));if(ev.type==='progress')onProgress(ev.msg);if(ev.type==='done')result=ev.result;if(ev.type==='error')throw new Error(ev.msg);}}return result;}
+function progressBox(id){$(id).innerHTML='<div class="card log"></div>';return m=>{const el=$(id).firstChild;el.textContent+=m+'\n';};}
+function collapse(id,label){const box=$(id);if(!box.firstChild)return;const log=box.innerText.trim();box.innerHTML='<details><summary>'+label+'（点击展开）</summary><div class="card log"></div></details>';box.querySelector('.log').textContent=log;}
+async function loadStatus(){try{const d=await(await fetch('/api/status')).json();const u=d.usage||{};$('status').textContent='知识库 '+d.chunks+' 块 · 调用 '+(u.calls||0)+' 次 · Token '+((u.prompt_tokens||0)+(u.completion_tokens||0)).toLocaleString();}catch(e){$('status').textContent='后端未连接';}}
+loadStatus();
+// 语音组件：所有 .mic 按钮统一行为
+document.querySelectorAll('.mic').forEach(btn=>btn.onclick=()=>{const SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(!SR){alert('浏览器不支持语音识别，请用 Chrome/Edge');return;}const inp=$(btn.dataset.for);const r=new SR();r.lang='zh-CN';btn.textContent='🔴';r.onresult=e=>{inp.value=e.results[0][0].transcript;btn.textContent='🎤';if(btn.dataset.send)$(btn.dataset.send).click();else inp.focus();};r.onend=()=>btn.textContent='🎤';r.start();});
+// 对话助手
+let agentHistory=[];try{agentHistory=JSON.parse(localStorage.getItem('agentHistory')||'[]');const h=localStorage.getItem('agentOut');if(h)$('agentOut').innerHTML=h;}catch(e){}
+function saveChat(){try{localStorage.setItem('agentOut',$('agentOut').innerHTML);localStorage.setItem('agentHistory',JSON.stringify(agentHistory));}catch(e){}}
+$('agentClear').onclick=()=>{agentHistory=[];$('agentOut').innerHTML='';$('agentProgress').innerHTML='';saveChat();};
+$('agentBtn').onclick=async()=>{let q=$('agentInput').value.trim();if(!q)return;if($('strictKb').checked)q='仅根据本地知识库回答，没有就说文档未提及，不要搜网：'+q;$('agentInput').value='';$('agentOut').innerHTML+='<div class="card user"></div>';$('agentOut').lastChild.textContent=q.replace(/^仅根据本地知识库回答，没有就说文档未提及，不要搜网：/,'');$('agentBtn').disabled=true;$('agentBtn').textContent='思考中…';const onP=progressBox('agentProgress');try{const res=await stream('/api/agent/stream',{question:q,history:agentHistory},onP);const full=res.answer;const card=document.createElement('div');card.className='card bot';$('agentOut').appendChild(card);let i=0;const iv=setInterval(()=>{i+=8;card.innerHTML=md(full.slice(0,i));window.scrollTo(0,document.body.scrollHeight);if(i>=full.length){clearInterval(iv);card.innerHTML=md(full);saveChat();}},16);agentHistory.push({role:'user',content:q},{role:'assistant',content:full});}catch(e){$('agentOut').innerHTML+='<div class="card">出错了：'+e.message+'</div>';}finally{$('agentBtn').disabled=false;$('agentBtn').textContent='发送';setTimeout(()=>collapse('agentProgress','工具调用过程'),600);loadStatus();}};
+$('agentInput').onkeydown=e=>{if(e.key==='Enter')$('agentBtn').click();};
+$('attachBtn').onclick=()=>$('uploadInput').click();
+$('uploadInput').onchange=async()=>{const f=$('uploadInput').files[0];if(!f)return;$('uploadHint').textContent='入库中…';try{const form=new FormData();form.append('file',f);const r=await fetch('/api/upload',{method:'POST',body:form});const d=await r.json();if(!r.ok)throw new Error(d.detail||'上传失败');$('uploadHint').textContent='✅ '+d.filename+' 已入库，共 '+d.chunks+' 块';loadStatus();}catch(e){$('uploadHint').textContent='❌ '+e.message;}};
+['dragover','drop'].forEach(ev=>document.addEventListener(ev,e=>e.preventDefault()));
+document.addEventListener('drop',e=>{const f=e.dataTransfer.files[0];if(!f)return;const dt=new DataTransfer();dt.items.add(f);$('uploadInput').files=dt.files;$('uploadInput').onchange();});
+// 团队审查
+$('teamBtn').onclick=async()=>{const q=$('teamInput').value.trim();if(!q)return;$('teamBtn').disabled=true;$('teamBtn').textContent='审查中…';$('teamOut').innerHTML='';const onP=progressBox('teamProgress');try{const res=await stream('/api/team/stream',{question:q},onP);let html='<div class="card"><b>主管汇总（作业指导）</b>\n'+md(res.summary)+'</div>';for(const[n,t]of Object.entries(res.opinions))html+='<div class="card"><b>'+n+'</b>\n'+md(t)+'</div>';$('teamOut').innerHTML=html;}catch(e){$('teamOut').innerHTML='<div class="card">出错了：'+e.message+'</div>';}finally{$('teamBtn').disabled=false;$('teamBtn').textContent='审查';setTimeout(()=>collapse('teamProgress','审查过程'),600);loadStatus();}};
+$('teamInput').onkeydown=e=>{if(e.key==='Enter')$('teamBtn').click();};
+// 深度研究
+$('researchBtn').onclick=async()=>{const q=$('researchInput').value.trim();if(!q)return;$('researchBtn').disabled=true;let sec=0;const timer=setInterval(()=>$('researchBtn').textContent='研究中 '+(++sec)+' 秒',1000);$('researchOut').innerHTML='';const onP=progressBox('researchProgress');try{const d=await stream('/api/research/stream',{question:q},onP);const ev=d.evaluation;$('researchOut').innerHTML='<div class="card"><b>子问题</b>\n'+d.sub_questions.map((s,i)=>(i+1)+'. '+s).join('\n')+'\n\n<b>报告</b>（'+d.source_count+' 条资料）\n'+md(d.report)+'\n\n<b>自评</b> 覆盖度 '+ev.coverage+'/10 · 来源 '+ev.citation+'/10 · 深度 '+ev.depth+'/10\n'+ev.comment+'<div class="src">已保存到 '+d.saved_to+'</div></div>';}catch(e){$('researchOut').innerHTML='<div class="card">出错了：'+e.message+'</div>';}finally{clearInterval(timer);$('researchBtn').disabled=false;$('researchBtn').textContent='开始研究';setTimeout(()=>collapse('researchProgress','研究过程'),600);loadStatus();}};
+$('researchInput').onkeydown=e=>{if(e.key==='Enter')$('researchBtn').click();};
+// 装配动画
+let plan=null,idx=0,timer=null,animT=1;let view={yaw:-0.785,pitch:0.615,zoom:1,panX:0,panY:0};
+function shade(hex,f){const n=parseInt((hex||'#5b8def').slice(1),16);let r=(n>>16)&255,g=(n>>8)&255,b=n&255;const gray=(r+g+b)/3;r=gray+(r-gray)*0.45;g=gray+(g-gray)*0.45;b=gray+(b-gray)*0.45;return 'rgb('+Math.min(255,r*f|0)+','+Math.min(255,g*f|0)+','+Math.min(255,b*f|0)+')';}
+function draw(){const cv=$('animCanvas'),ctx=cv.getContext('2d');ctx.clearRect(0,0,cv.width,cv.height);if(!plan){ctx.fillStyle='#8a929c';ctx.font='17px sans-serif';ctx.textAlign='center';ctx.fillText('点“生成动画”，模板生成、代码校验、这里分步渲染',cv.width/2,cv.height/2);ctx.textAlign='left';return;}const byId={};plan.parts.forEach(p=>byId[p.id]=p);let shown=plan.steps.slice(0,idx+1).map(s=>byId[s.part_id]);const keelYs=plan.parts.filter(p=>p.name.includes('龙骨')).map(p=>p.position[1]);shown=shown.flatMap(p=>{if(!p.name.includes('肋板')||!keelYs.length)return[p];const y0=p.position[1]-p.size[1]/2,y1=p.position[1]+p.size[1]/2;const cuts=[y0,...keelYs.flatMap(y=>[y-0.11,y+0.11]),y1].sort((a,b)=>a-b);const segs=[];for(let i=0;i<cuts.length;i+=2){const a=cuts[i],b=cuts[i+1];if(b-a>0.05)segs.push({...p,size:[p.size[0],b-a,p.size[2]],position:[p.position[0],(a+b)/2,p.position[2]]});}return segs;});const raw=(x,y,z)=>{const cy=Math.cos(view.yaw),sy=Math.sin(view.yaw),cp=Math.cos(view.pitch),sp=Math.sin(view.pitch);const rx=x*cy-y*sy,ry=x*sy+y*cy;return[rx,ry*sp-z*cp];};let minX=1e9,maxX=-1e9,minY=1e9,maxY=-1e9;plan.parts.forEach(p=>{for(const dx of[-1,1])for(const dy of[-1,1])for(const dz of[-1,1]){const[a,b]=raw(p.position[0]+dx*p.size[0]/2,p.position[1]+dy*p.size[1]/2,p.position[2]+dz*p.size[2]/2);minX=Math.min(minX,a);maxX=Math.max(maxX,a);minY=Math.min(minY,b);maxY=Math.max(maxY,b);}});const S=Math.min((cv.width-36)/(maxX-minX),(cv.height-36)/(maxY-minY))*view.zoom;const OX=cv.width/2-(minX+maxX)/2*S+view.panX,OY=cv.height/2-(minY+maxY)/2*S+view.panY;const proj=(x,y,z)=>{const[a,b]=raw(x,y,z);return[OX+a*S,OY+b*S];};[...shown].sort((a,b)=>((a.position[2]-a.size[2]/2)-(b.position[2]-b.size[2]/2))||((a.position[0]+a.position[1])-(b.position[0]+b.position[1]))).forEach(p=>{const cur=p.id===plan.steps[idx].part_id;const lift=cur?(1-animT)*2.2:0;if(p.contour_mm){const o=p.outline_mm;const T=p.size[1]||0.03;const P=(q,dy)=>proj(p.position[0]-p.size[0]/2+q[1]/1000,p.position[1]+dy,p.position[2]+p.size[2]/2-q[0]/1000+lift);const face=(dy,f)=>{ctx.beginPath();p.contour_mm.forEach((q,j)=>{const[px,py]=P(q,dy);j?ctx.lineTo(px,py):ctx.moveTo(px,py);});ctx.closePath();(p.holes_mm||[]).forEach(hole=>{hole.forEach((q,j)=>{const[px,py]=P(q,dy);j?ctx.lineTo(px,py):ctx.moveTo(px,py);});ctx.closePath();});ctx.fillStyle=shade(p.color,f);ctx.fill('evenodd');};face(T/2,0.6);for(let j=0;j<p.contour_mm.length;j++){const a=p.contour_mm[j],b=p.contour_mm[(j+1)%p.contour_mm.length];ctx.beginPath();[P(a,-T/2),P(b,-T/2),P(b,T/2),P(a,T/2)].forEach((pt,k)=>k?ctx.lineTo(pt[0],pt[1]):ctx.moveTo(pt[0],pt[1]));ctx.closePath();ctx.fillStyle=shade(p.color,0.78);ctx.fill();}ctx.beginPath();p.contour_mm.forEach((q,j)=>{const[px,py]=proj(p.position[0]-p.size[0]/2+q[1]/1000,p.position[1]-T/2,p.position[2]+p.size[2]/2-q[0]/1000+lift);j?ctx.lineTo(px,py):ctx.moveTo(px,py);});ctx.closePath();(p.holes_mm||[]).forEach(hole=>{hole.forEach((q,j)=>{const[px,py]=proj(p.position[0]-p.size[0]/2+q[1]/1000,p.position[1],p.position[2]+p.size[2]/2-q[0]/1000+lift);j?ctx.lineTo(px,py):ctx.moveTo(px,py);});ctx.closePath();});ctx.fillStyle=shade(p.color,1.05);ctx.fill('evenodd');(p.holes_mm||[]).forEach(hole=>{ctx.beginPath();hole.forEach((q,j)=>{const[px,py]=proj(p.position[0]-p.size[0]/2+q[1]/1000,p.position[1],p.position[2]+p.size[2]/2-q[0]/1000+lift);j?ctx.lineTo(px,py):ctx.moveTo(px,py);});ctx.closePath();ctx.strokeStyle='rgba(0,0,0,.5)';ctx.lineWidth=1.5;ctx.stroke();});ctx.strokeStyle=cur?'#ffb020':'rgba(0,0,0,.35)';ctx.lineWidth=cur?3:1;ctx.stroke();if(p.label){const[lx,ly]=proj(p.position[0],p.position[1],p.position[2]+lift);ctx.font='bold 20px sans-serif';ctx.textAlign='center';const w=ctx.measureText(p.label).width+20;ctx.fillStyle='rgba(10,12,15,.88)';ctx.fillRect(lx-w/2,ly-16,w,32);ctx.strokeStyle='#ffb020';ctx.strokeRect(lx-w/2,ly-16,w,32);ctx.fillStyle='#fff';ctx.fillText(p.label,lx,ly+7);}return;}const[cx,cy,cz]=p.position,[sx,sy,sz]=p.size;const x0=cx-sx/2,x1=cx+sx/2,y0=cy-sy/2,y1=cy+sy/2,z0=cz-sz/2+lift,z1=cz+sz/2+lift;(p.profile==='trapezoid'?(()=>{const tr=p.top_ratio||0.5;if(sz>sx){const a=z0+sz*(1-tr)/2,b=z1-sz*(1-tr)/2;return[[[[x0,y0,z0],[x0,y0,z1],[x0,y1,b],[x0,y1,a]],0.85],[[[x1,y0,z0],[x1,y0,z1],[x1,y1,b],[x1,y1,a]],0.65],[[[x0,y1,a],[x1,y1,a],[x1,y1,b],[x0,y1,b]],1.15],[[[x0,y0,z0],[x1,y0,z0],[x1,y1,a],[x0,y1,a]],0.95],[[[x0,y0,z1],[x1,y0,z1],[x1,y1,b],[x0,y1,b]],0.95]];}const a=x0+sx*(1-tr)/2,b=x1-sx*(1-tr)/2;return[[[[x0,y0,z0],[x1,y0,z0],[b,y1,z0],[a,y1,z0]],0.85],[[[x0,y0,z1],[x1,y0,z1],[b,y1,z1],[a,y1,z1]],0.65],[[[a,y1,z0],[b,y1,z0],[b,y1,z1],[a,y1,z1]],1.15],[[[x0,y0,z0],[x0,y0,z1],[a,y1,z1],[a,y1,z0]],0.95],[[[x1,y0,z0],[x1,y0,z1],[b,y1,z1],[b,y1,z0]],0.95]];})():p.profile==='triangle'?(sz>sx?[[[[x0,y0,z0],[x0,y0,z1],[x0,y1,z0]],0.85],[[[x1,y0,z0],[x1,y0,z1],[x1,y1,z0]],0.65],[[[x0,y0,z0],[x1,y0,z0],[x1,y1,z0],[x0,y1,z0]],0.75],[[[x0,y0,z1],[x1,y0,z1],[x1,y1,z0],[x0,y1,z0]],1.15]]:[[[[x0,y0,z0],[x1,y0,z0],[x0,y1,z0]],0.85],[[[x0,y0,z1],[x1,y0,z1],[x0,y1,z1]],0.65],[[[x0,y0,z0],[x0,y0,z1],[x0,y1,z1],[x0,y1,z0]],0.75],[[[x1,y0,z0],[x1,y0,z1],[x0,y1,z1],[x0,y1,z0]],1.15]]):[[[[x0,y1,z0],[x1,y1,z0],[x1,y1,z1],[x0,y1,z1]],0.65],[[[x1,y0,z0],[x1,y1,z0],[x1,y1,z1],[x1,y0,z1]],0.85],[[[x0,y0,z1],[x1,y0,z1],[x1,y1,z1],[x0,y1,z1]],1.15]]).forEach(([pts,f])=>{ctx.beginPath();pts.forEach((pt,j)=>{const[px,py]=proj(...pt);j?ctx.lineTo(px,py):ctx.moveTo(px,py);});ctx.closePath();ctx.fillStyle=shade(p.color,f);ctx.fill();ctx.strokeStyle=cur?'#ffb020':'rgba(0,0,0,.35)';ctx.lineWidth=cur?3:1;ctx.stroke();});if(cur){const[a1,b1]=proj(x0,cy,z0),[a2,b2]=proj(x1,cy,z0);ctx.beginPath();ctx.moveTo(a1,b1);ctx.lineTo(a2,b2);ctx.strokeStyle='#ff7a1a';ctx.lineWidth=5;ctx.shadowColor='#ff7a1a';ctx.shadowBlur=12;ctx.stroke();ctx.shadowBlur=0;const[lx,ly]=proj(cx,cy,z1);ctx.font='bold 16px sans-serif';ctx.textAlign='center';const w=ctx.measureText(p.name).width+18;ctx.fillStyle='rgba(10,12,15,.85)';ctx.fillRect(lx-w/2,ly-38,w,26);ctx.fillStyle='#ffb020';ctx.fillText((p.label?p.label+' ':'')+p.name,lx,ly-19);}else if(p.label){const[lx,ly]=proj(cx,cy,cz+lift);ctx.font='bold 15px sans-serif';ctx.textAlign='center';const w=ctx.measureText(p.label).width+16;ctx.fillStyle='rgba(10,12,15,.85)';ctx.fillRect(lx-w/2,ly-13,w,26);ctx.fillStyle='#fff';ctx.fillText(p.label,lx,ly+5);}}); const st=plan.steps[idx];$('animBar').style.width=((idx+1)/plan.steps.length*100)+'%';$('animStep').innerHTML='<div class="card"><b>第 '+(idx+1)+'/'+plan.steps.length+' 步：'+st.action+'</b>\n焊缝：'+st.weld+'\n要点：'+st.note+'</div>';$('checkinBtn').style.display='block';}
+function go(i){if(!plan)return;idx=Math.max(0,Math.min(plan.steps.length-1,i));animT=0;const t0=performance.now();const tick=now=>{animT=Math.min(1,(now-t0)/700);draw();if(animT<1)requestAnimationFrame(tick);};requestAnimationFrame(tick);}
+$('animNext').onclick=()=>go(idx+1);$('animPrev').onclick=()=>go(idx-1);
+$('animPlay').onclick=()=>{if(!plan)return;if(timer){clearInterval(timer);timer=null;$('animPlay').textContent='▶ 播放';return;}$('animPlay').textContent='⏸ 暂停';go(0);timer=setInterval(()=>{if(idx>=plan.steps.length-1){clearInterval(timer);timer=null;$('animPlay').textContent='▶ 播放';return;}go(idx+1);},2200);};
+draw();
+// 视角控制：拖动旋转 / 滚轮缩放 / Shift拖动平移 / 双击复位
+(()=>{const cv=$('animCanvas');cv.style.cursor='grab';let drag=null;cv.onmousedown=e=>{drag={x:e.clientX,y:e.clientY,pan:e.shiftKey||e.button===2};cv.style.cursor='grabbing';};cv.oncontextmenu=e=>e.preventDefault();window.onmouseup=()=>{drag=null;cv.style.cursor='grab';};cv.onmousemove=e=>{if(!drag)return;e.preventDefault();const dx=e.clientX-drag.x,dy=e.clientY-drag.y;drag.x=e.clientX;drag.y=e.clientY;if(drag.pan){view.panX+=dx;view.panY+=dy;}else{view.yaw+=dx*0.008;view.pitch=Math.max(0.05,Math.min(1.45,view.pitch+dy*0.008));}draw();};cv.onwheel=e=>{e.preventDefault();view.zoom=Math.max(0.3,Math.min(5,view.zoom*(e.deltaY<0?1.12:0.89)));draw();};cv.ondblclick=()=>{view={yaw:-0.785,pitch:0.615,zoom:1,panX:0,panY:0};draw();};})();
+$('animBtn').onclick=async()=>{const q=$('animInput').value.trim();if(!q)return;$('animBtn').disabled=true;$('animBtn').textContent='生成中…';const onP=progressBox('animProgress');try{const res=await stream('/api/plan/stream',{question:q},onP);plan=res.plan;go(0);collapse('animProgress','生成过程');$('animCanvas').scrollIntoView({behavior:'smooth',block:'center'});}catch(e){onP('出错了：'+e.message);}finally{$('animBtn').disabled=false;$('animBtn').textContent='生成动画';loadStatus();}};
+$('drawingBtn').onclick=()=>$('drawingInput').click();
+$('drawingInput').onchange=async()=>{const f=$('drawingInput').files[0];if(!f)return;$('drawingBtn').disabled=true;$('drawingBtn').textContent='识别中…';const onP=progressBox('animProgress');onP('👁️ 上传图纸，视觉模型识别中...');try{const form=new FormData();form.append('file',f);const r=await fetch('/api/plan/image',{method:'POST',body:form});const d=await r.json();if(!r.ok)throw new Error(d.detail||'识别失败');onP('🔍 识别结果：'+JSON.stringify(d.info));plan=d.plan;go(0);collapse('animProgress','识别过程');}catch(e){onP('出错了：'+e.message);}finally{$('drawingBtn').disabled=false;$('drawingBtn').textContent='上传图纸识别';loadStatus();}};
+$('checkinBtn').onclick=async()=>{const step=$('animStep').innerText.slice(0,80);await fetch('/api/checkin',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({step})});$('checkinBtn').textContent='已打卡 '+new Date().toLocaleTimeString();setTimeout(()=>$('checkinBtn').textContent='本步完成打卡',2000);};
+// 图纸工坊六阶段管线
+$('drawingBtn2').onclick=()=>$('drawingInput2').click();
+
+function renderGallery(comps){const g=document.createElement('div');g.id='compGallery';const card=$('pipeOut').children[2];if(!card)return;const _old=document.getElementById('compGallery');if(_old)_old.remove();card.appendChild(g);g.innerHTML='<div class="card"><b>3D 组件总览（'+comps.length+' 个）</b> 绿框=通过 黄框⚠=警告 红框✕=不合格，拖动旋转全部组件，点任意组件看详情<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:10px;margin-top:10px">'+comps.map((c,i)=>{const col=c.check&&c.check.verdict==='警告待核对'?'#ffd84d':c.check&&c.check.verdict==='不合格'?'#ff6b6b':'#4ade80';return '<div class="galItem" data-i="'+i+'" style="border:1px solid '+col+';border-radius:10px;padding:6px;cursor:pointer;background:#10141a"><canvas width="160" height="110" style="width:100%"></canvas><div style="color:'+col+';font-size:13px;text-align:center">'+c.name.replace('BAM322P-','')+' '+(c.outline_mm?c.outline_mm.join('×'):'')+'</div></div>';}).join('')+'</div></div>';
+g.querySelectorAll('.galItem').forEach((el,i)=>{el.onclick=()=>{if(window._galDragged&&Date.now()-window._galDragged<300)return;if(window._showComp)window._showComp(i);};const cv=el.querySelector('canvas'),ctx=cv.getContext('2d');const c=comps[i];const parts=(c.plan&&c.plan.parts)||[];
+const raw=(x,y,z)=>{const _y=window._galYaw??-0.785,_p=window._galPitch??0.615;const cy=Math.cos(_y),sy=Math.sin(_y),cp=Math.cos(_p),sp=Math.sin(_p);const rx=x*cy-y*sy,ry=x*sy+y*cy;return[rx,ry*sp-z*cp];};
+let mnX=1e9,mxX=-1e9,mnY=1e9,mxY=-1e9;parts.forEach(pt=>{for(const dx of[-1,1])for(const dy of[-1,1])for(const dz of[-1,1]){const[a,b]=raw(pt.position[0]+dx*pt.size[0]/2,pt.position[1]+dy*pt.size[1]/2,pt.position[2]+dz*pt.size[2]/2);mnX=Math.min(mnX,a);mxX=Math.max(mxX,a);mnY=Math.min(mnY,b);mxY=Math.max(mxY,b);}});
+const S=Math.min(150/(mxX-mnX||1),100/(mxY-mnY||1));const OX=80-(mnX+mxX)/2*S,OY=55-(mnY+mxY)/2*S;const proj=(x,y,z)=>{const[a,b]=raw(x,y,z);return[OX+a*S,OY+b*S];};
+[...parts].sort((a,b)=>a.position[2]-b.position[2]).forEach(pt=>{ctx.fillStyle=pt.color||'#7aa2c4';ctx.strokeStyle='rgba(0,0,0,.5)';
+if(pt.contour_mm){const o=pt.outline_mm;const T=pt._osize?pt._osize[1]:pt.size[1]||0.03;const P=(q,dy)=>proj(pt.position[0]-pt.size[0]/2+q[1]/1000,pt.position[1]+dy,pt.position[2]+pt.size[2]/2-q[0]/1000);
+ctx.beginPath();pt.contour_mm.forEach((q,j)=>{const[a,b]=P(q,T/2);j?ctx.lineTo(a,b):ctx.moveTo(a,b);});ctx.closePath();ctx.globalAlpha=.5;ctx.fill();ctx.globalAlpha=1;
+ctx.beginPath();pt.contour_mm.forEach((q,j)=>{const[a,b]=P(q,-T/2);j?ctx.lineTo(a,b):ctx.moveTo(a,b);});ctx.closePath();(pt.holes_mm||[]).forEach(h=>{h.forEach((q,j)=>{const[a,b]=P(q,-T/2);j?ctx.lineTo(a,b):ctx.moveTo(a,b);});ctx.closePath();});ctx.globalAlpha=.9;ctx.fill('evenodd');ctx.globalAlpha=1;ctx.stroke();}
+else{const[cx,cy,cz]=pt.position,[sx,sy,sz]=pt.size;const x0=cx-sx/2,x1=cx+sx/2,y0=cy-sy/2,y1=cy+sy/2,z0=cz-sz/2,z1=cz+sz/2;const tr=pt.top_ratio||0.5;let faces;
+if(pt.profile==='trapezoid'&&sz>sx){const a=z0+sz*(1-tr)/2,b=z1-sz*(1-tr)/2;faces=[[[x0,y0,z0],[x0,y0,z1],[x0,y1,b],[x0,y1,a]],[[x1,y0,z0],[x1,y0,z1],[x1,y1,b],[x1,y1,a]],[[x0,y1,a],[x1,y1,a],[x1,y1,b],[x0,y1,b]]];}
+else if(pt.profile==='trapezoid'){const a=x0+sx*(1-tr)/2,b=x1-sx*(1-tr)/2;faces=[[[x0,y0,z0],[x1,y0,z0],[b,y1,z0],[a,y1,z0]],[[x0,y0,z1],[x1,y0,z1],[b,y1,z1],[a,y1,z1]],[[a,y1,z0],[b,y1,z0],[b,y1,z1],[a,y1,z1]]];}
+else faces=[[[x0,y1,z0],[x1,y1,z0],[x1,y1,z1],[x0,y1,z1]],[[x1,y0,z0],[x1,y1,z0],[x1,y1,z1],[x1,y0,z1]],[[x0,y0,z1],[x1,y0,z1],[x1,y1,z1],[x0,y1,z1]]];
+faces.forEach((f,fi)=>{ctx.beginPath();f.forEach((q,j)=>{const[a,b]=proj(...q);j?ctx.lineTo(a,b):ctx.moveTo(a,b);});ctx.closePath();ctx.globalAlpha=.65+fi*.15;ctx.fill();ctx.globalAlpha=1;ctx.stroke();});}});});
+let _drag=null;g.onmousedown=e=>{_drag={x:e.clientX,y:e.clientY,moved:false};};g.onmousemove=e=>{if(!_drag)return;const dx=e.clientX-_drag.x,dy=e.clientY-_drag.y;if(Math.abs(dx)+Math.abs(dy)>4)_drag.moved=true;window._galYaw=(window._galYaw??-0.785)+dx*0.01;window._galPitch=Math.max(-1.4,Math.min(1.4,(window._galPitch??0.615)+dy*0.01));_drag.x=e.clientX;_drag.y=e.clientY;if(_drag.moved)renderGallery(comps);};g.onmouseup=e=>{if(_drag&&_drag.moved){window._galDragged=Date.now();e.stopPropagation();e.preventDefault();}_drag=null;};g.ondblclick=()=>{window._galYaw=-0.785;window._galPitch=0.615;renderGallery(comps);};
 }
-function showAnswer(el, question, d) {
-  const src = d.sources.map((s, i) => '[' + (i+1) + '] ' + s.source + '（相似度 ' + s.score + '）').join(' ');
-  el.innerHTML = '<div class="card"><b>问：</b>' + question + '\n\n' + d.answer +
-    '<div class="src">来源：' + src + '</div></div>' + el.innerHTML;
+function renderSegment(comps,segData){window._segYaw=-0.785;window._segPitch=0.615;window._segZoom=1;window._segShow=undefined;
+ const card=$('pipeOut').children[3];if(!card||!comps)return;
+ const old=document.getElementById('segView');if(old)old.remove();
+ const nodes={};(segData.nodes||[]).forEach(n=>nodes[n.name]=n);
+ const parent={};(segData.constraints||[]).forEach(c=>parent[c.child]=c.parent);
+ const chainOf=n=>{const o=[];while(parent[n]){n=parent[n];o.push(n);}return o;};
+ const placed=[];let missing=[];
+ comps.forEach(c=>{const name=c.name.replace('BAM322P-','');const n=nodes[name];
+  if(!n||!n.cog){missing.push(name);return;}
+  const m=/FR(\d+)([+-]\d+)?/.exec(n.cog.x||'');const fr=m?+m[1]:97;const off=m&&m[2]?+m[2]:0;
+  const cog=c.cog_mm;const cx=cog?(cog[0]-236000)/1000:((fr-97)*5000+off)/1000, cy=cog?(cog[1]-35576)/1000:(n.cog.y-35576)/1000, cz=cog?(cog[2]-19854)/1000:(n.cog.z-19854)/1000;
+  const parts=(c.plan&&c.plan.parts)||[];const mn=[0,1,2].map(i=>Math.min(...parts.map(pt=>pt.position[i]-pt.size[i]/2)));const mx=[0,1,2].map(i=>Math.max(...parts.map(pt=>pt.position[i]+pt.size[i]/2)));const bbox=mx.map((v,i)=>v-mn[i]);const center=mx.map((v,i)=>(v+mn[i])/2);
+  placed.push({name,c,cx,cy,cz,bbox,center,chain:chainOf(name),parent:parent[name]});});
+ // DAP约束求解朝向：候选轴向枚举，评分=祖先包围盒溢出+父节点长宽高溢出+兄弟间距法向+层位+类型先验，取最低分
+ const PERMS=[[0,1,2],[0,2,1],[1,0,2],[1,2,0],[2,0,1],[2,1,0]];
+ placed.forEach(pl=>{
+  const ancName=pl.chain.find(n=>['DKA','DKB','DKC'].includes(n));const anc=ancName?nodes[ancName]:null;
+  const ancCenter=anc?[pl.cx,(anc.cog.y-35576)/1000,(anc.cog.z-19854)/1000]:null;const ancSize=anc&&anc.lwh_mm?anc.lwh_mm.map(v=>v/1000):null;
+  const par=nodes[pl.parent];const parLwh=par&&par.lwh_mm?par.lwh_mm.map(v=>v/1000).sort((a,b)=>a-b):null;
+  const sibs=placed.filter(o=>o!==pl&&o.parent===pl.parent&&Math.abs(o.bbox[0]-pl.bbox[0])<0.05&&Math.abs(o.bbox[2]-pl.bbox[2])<0.05);
+  let domAxis=-1;if(sibs.length){const d=[0,1,2].map(i=>Math.max(...sibs.map(o=>Math.abs([o.cx,o.cy,o.cz][i]-[pl.cx,pl.cy,pl.cz][i]))));const mxd=Math.max(...d);if(mxd>0.5)domAxis=d.indexOf(mxd);}
+  let best=null;
+  PERMS.forEach(perm=>{const ext=perm.map(i=>pl.bbox[i]);const normal=perm.indexOf(1);let score=ext[2]*0.01;const reasons=[];
+   if(ancSize){let ov=0;[0,1,2].forEach(i=>{ov+=Math.max(0,Math.abs([pl.cx,pl.cy,pl.cz][i]-ancCenter[i])+ext[i]/2-ancSize[i]/2);});score+=ov*3;if(ov<0.05)reasons.push('在'+ancName+'包围盒内');}
+   if(parLwh){const se=[...ext].sort((a,b)=>a-b);let ov=0;se.forEach((v,i)=>ov+=Math.max(0,v-parLwh[i]));score+=ov*1.5;if(ov<0.05)reasons.push('合父节点'+pl.parent+'长宽高');}
+   if(domAxis>=0){if(normal===domAxis){score-=2;reasons.push('法向合兄弟件间距方向');}else score+=2;}
+   if(/^(FR|BK)/.test(pl.name))score+=normal===0?-1:1;
+   if(/^DK/.test(pl.name))score+=normal===2?-1:1;
+   if(/^DK/.test(pl.name)&&(pl.cz>2.2||pl.cz< -1.8))score+=normal===2?-1:1;
+   if(!best||score<best.score)best={perm,ext,normal,score,reasons};});
+  const flip=pl.c.assembly_orientation==='Upside down'?-1:1;const signs=[1,1,1];if(flip<0)[0,1,2].forEach(i=>{if(i!==best.normal)signs[i]=-1;});
+  const tilt=0;pl.tilt=tilt;pl.tf=v=>{const lc=[v[0]-pl.center[0],v[1]-pl.center[1],v[2]-pl.center[2]];const u=[signs[0]*lc[best.perm[0]],signs[1]*lc[best.perm[1]],signs[2]*lc[best.perm[2]]];if(!tilt)return u;const c=Math.cos(tilt),sn=Math.sin(tilt);return[u[0],u[1]*c-u[2]*sn,u[1]*sn+u[2]*c];};
+  pl.perm=best.perm;pl.orient=['YZ面','XZ面','XY面'][best.normal];pl.ext=best.ext;pl.reasons=best.reasons;pl.score=best.score;});
+ const envelopes=['DKA','DKB','DKC'].filter(n=>nodes[n]&&nodes[n].lwh_mm).map(n=>{const g=placed.filter(pl=>pl.chain.includes(n));if(!g.length)return null;const nd=nodes[n];return{name:n,cx:g.reduce((a,pl)=>a+pl.cx,0)/g.length,cy:(nd.cog.y-35576)/1000,cz:(nd.cog.z-19854)/1000,size:nd.lwh_mm.map(v=>v/1000)};}).filter(Boolean);
+ placed.sort((a,b)=>(a.cx-b.cx)||(a.cz-b.cz));const div=document.createElement('div');div.id='segView';
+ div.innerHTML='<div class="card"><b>3b 分段组装视图</b> 已定位 '+placed.length+'/'+comps.length+' 个组件（DAP约束求解朝向：父子关系+COG+父节点长宽高+兄弟件间距+层位评分选最优轴向；线框=DKA/DKB/DKC父包围盒，半透明面=中间组立主体板推演（纵壁Y32000/箱体顶底/外侧上下斜面收分至Y40800），灰线=EB管架主管）'+(missing.length?'｜未定位：'+missing.join('、'):'')+'<br>拖动旋转，滚轮缩放，双击复位 <button id="segPlay">▶ 播放组装过程</button> <span id="segStep"></span><canvas id="segCanvas" width="980" height="520" style="width:980px;max-width:100%;height:auto;display:block;margin:0 auto;background:#0b0e12;border-radius:10px;cursor:grab;touch-action:none;user-select:none"></canvas><details><summary>朝向推理明细</summary>'+placed.map(pl=>'<div>'+pl.name+' → '+pl.chain.join(' → ')+'｜'+pl.orient+'｜外形 '+pl.ext.map(v=>Math.round(v*1000)).join('×')+'mm｜'+(pl.reasons.join('、')||'评分最优')+'</div>').join('')+'</details></div>';
+ card.appendChild(div);
+ const cv=div.querySelector('canvas'),ctx=cv.getContext('2d');
+ function drawSeg(){
+  const yaw=window._segYaw??-0.785,pitch=window._segPitch??0.615;
+  const raw=(x,y,z)=>{const cy2=Math.cos(yaw),sy=Math.sin(yaw),cp=Math.cos(pitch),sp=Math.sin(pitch);const rx=x*cy2-y*sy,ry=x*sy+y*cy2;return[rx,ry*sp-z*cp];};
+  let mnX=1e9,mxX=-1e9,mnY=1e9,mxY=-1e9;const items=[];
+  const bound=(x,y,z)=>{const[a,b]=raw(x,y,z);mnX=Math.min(mnX,a);mxX=Math.max(mxX,a);mnY=Math.min(mnY,b);mxY=Math.max(mnY,b);};
+  envelopes.forEach(e=>{for(const dx of[-1,1])for(const dy of[-1,1])for(const dz of[-1,1])bound(e.cx+dx*e.size[0]/2,e.cy+dy*e.size[1]/2,e.cz+dz*e.size[2]/2);});
+  placed.forEach(pl=>{((pl.c.plan&&pl.c.plan.parts)||[]).forEach(pt=>{
+   const lp=pl.tf(pt.position);const pos=[lp[0]+pl.cx,lp[1]+pl.cy,lp[2]+pl.cz];
+   pt={...pt,_osize:pt.size,size:pl.perm.map(k=>pt.size[k]),_tf:pl.tf};
+   items.push({pt,pos,pl,idx:placed.indexOf(pl)});
+   for(const dx of[-1,1])for(const dy of[-1,1])for(const dz of[-1,1])bound(pos[0]+dx*pt.size[0]/2,pos[1]+dy*pt.size[1]/2,pos[2]+dz*pt.size[2]/2);});});
+  const S=Math.min(880/(mxX-mnX||1),440/(mxY-mnY||1))*(window._segZoom||1);const OX=490-(mnX+mxX)/2*S,OY=260-(mnY+mxY)/2*S;
+  const proj=(x,y,z)=>{const[a,b]=raw(x,y,z);return[OX+a*S,OY+b*S];};
+  ctx.clearRect(0,0,980,520);
+  envelopes.forEach(e=>{const c=[];for(const dx of[-1,1])for(const dy of[-1,1])for(const dz of[-1,1])c.push([e.cx+dx*e.size[0]/2,e.cy+dy*e.size[1]/2,e.cz+dz*e.size[2]/2]);const E=[[0,1],[0,2],[0,4],[1,3],[1,5],[2,3],[2,6],[3,7],[4,5],[4,6],[5,7],[6,7]];ctx.strokeStyle='rgba(122,162,196,.45)';ctx.lineWidth=1;E.forEach(([a,b])=>{const p1=proj(...c[a]),p2=proj(...c[b]);ctx.beginPath();ctx.moveTo(p1[0],p1[1]);ctx.lineTo(p2[0],p2[1]);ctx.stroke();});const[a,b]=proj(e.cx,e.cy,e.cz+e.size[2]/2);ctx.font='bold 13px sans-serif';ctx.textAlign='center';ctx.fillStyle='#7aa2c4';ctx.fillText(e.name+' 包围盒',a,b-6);});
+  envelopes.forEach(e=>{const x0=e.cx-e.size[0]/2,x1=e.cx+e.size[0]/2,xm0=e.cx-1.24,xm1=e.cx+1.24,yWall=-3.576,yMid=0.924,yOut=5.224,zBot=-2.129,zTop=2.471,zUp=1.031,zLow=-1.574;const faces=[[[x0,yWall,zTop],[x1,yWall,zTop],[x1,yMid,zTop],[x0,yMid,zTop]],[[x0,yWall,zBot],[x1,yWall,zBot],[x1,yMid,zBot],[x0,yMid,zBot]],[[x0,yWall,zBot],[x1,yWall,zBot],[x1,yWall,zTop],[x0,yWall,zTop]],[[x0,yMid,zTop],[x1,yMid,zTop],[xm1,yOut,zUp],[xm0,yOut,zUp]],[[x0,yMid,zBot],[x1,yMid,zBot],[xm1,yOut,zLow],[xm0,yOut,zLow]],[[x0,yMid,zBot],[x0,yMid,zTop],[xm0,yOut,zUp],[xm0,yOut,zLow]],[[x1,yMid,zBot],[x1,yMid,zTop],[xm1,yOut,zUp],[xm1,yOut,zLow]]];ctx.fillStyle='#3d5a73';ctx.strokeStyle='rgba(122,162,196,.6)';faces.forEach(f=>{ctx.beginPath();f.forEach((q,j)=>{const[a,b]=proj(...q);j?ctx.lineTo(a,b):ctx.moveTo(a,b);});ctx.closePath();ctx.globalAlpha=.28;ctx.fill();ctx.globalAlpha=1;ctx.stroke();});});
+  // EB管架主管推演: Y40800纵向管 + 上下斜撑端点
+  ctx.strokeStyle='#8a929c';ctx.lineWidth=5;[[ -17.5,5.224,-0.914],[20,5.224,-0.914]].reduce((a,b)=>{const p1=proj(...a),p2=proj(...b);ctx.beginPath();ctx.moveTo(p1[0],p1[1]);ctx.lineTo(p2[0],p2[1]);ctx.stroke();return b;});ctx.lineWidth=1;
+  items.filter(it=>it.idx<(window._segShow??placed.length)).sort((a,b)=>a.pos[1]-b.pos[1]).forEach(({pt,pos,pl})=>{
+   const col=pl.c.check&&pl.c.check.verdict==='警告待核对'?'#ffd84d':pt.color||'#7aa2c4';
+   ctx.fillStyle=col;ctx.strokeStyle='rgba(0,0,0,.5)';
+   if(pt.contour_mm){const T=pt._osize[1];const P=(q,dy)=>{const local=[pt.position[0]-pt._osize[0]/2+q[1]/1000,pt.position[1]+dy,pt.position[2]+pt._osize[2]/2-q[0]/1000];const v=pt._tf(local);return proj(pl.cx+v[0],pl.cy+v[1],pl.cz+v[2]);};
+    ctx.beginPath();pt.contour_mm.forEach((q,j)=>{const[a,b]=P(q,-T/2);j?ctx.lineTo(a,b):ctx.moveTo(a,b);});ctx.closePath();
+    (pt.holes_mm||[]).forEach(h=>{h.forEach((q,j)=>{const[a,b]=P(q,-T/2);j?ctx.lineTo(a,b):ctx.moveTo(a,b);});ctx.closePath();});
+    ctx.globalAlpha=.85;ctx.fill('evenodd');ctx.globalAlpha=1;ctx.stroke();}
+   else{const[cx,cy,cz]=pos,[sx,sy,sz]=pt.size;const x0=cx-sx/2,x1=cx+sx/2,y0=cy-sy/2,y1=cy+sy/2,z0=cz-sz/2,z1=cz+sz/2;
+    [[[x0,y1,z0],[x1,y1,z0],[x1,y1,z1],[x0,y1,z1]],[[x1,y0,z0],[x1,y1,z0],[x1,y1,z1],[x1,y0,z1]],[[x0,y0,z1],[x1,y0,z1],[x1,y1,z1],[x0,y1,z1]]].forEach((f,fi)=>{
+     ctx.beginPath();f.forEach((q,j)=>{const[a,b]=proj(...q);j?ctx.lineTo(a,b):ctx.moveTo(a,b);});ctx.closePath();ctx.globalAlpha=.6+fi*.15;ctx.fill();ctx.globalAlpha=1;ctx.stroke();});}});
+  placed.slice(0,window._segShow??placed.length).forEach(pl=>{const[a,b]=proj(pl.cx,pl.cy,pl.cz);ctx.font='bold 12px sans-serif';ctx.textAlign='center';const w=ctx.measureText(pl.name).width+10;ctx.fillStyle='rgba(10,12,15,.85)';ctx.fillRect(a-w/2,b-10,w,20);ctx.fillStyle=pl.c.check&&pl.c.check.verdict==='警告待核对'?'#ffd84d':'#fff';ctx.fillText(pl.name,a,b+4);});
+ }
+ drawSeg();
+ div.querySelector('#segPlay').onclick=()=>{
+  placed.forEach(pl=>pl.chain=chainOf(pl.name));
+  placed.sort((a,b)=>(b.chain.length-a.chain.length)||(a.chain.join()<b.chain.join()?-1:1)||(a.cx-b.cx));
+  let i=0;window._segShow=0;drawSeg();
+  const t=setInterval(()=>{i++;window._segShow=i;const pl=placed[i-1];
+   div.querySelector('#segStep').textContent=pl?('小组件 '+pl.name+' → '+pl.chain.join(' → ')+'（'+i+'/'+placed.length+'）'):'组装完成：小组件→中组件→大组件→分段';
+   drawSeg();if(i>=placed.length){clearInterval(t);window._segShow=undefined;}},700);};
+ let drag=null;cv.onmousedown=e=>{e.preventDefault();drag={x:e.clientX,y:e.clientY};};
+ cv.onmousemove=e=>{if(!drag)return;e.preventDefault();window._segYaw=(window._segYaw??-0.785)+(e.clientX-drag.x)*0.01;window._segPitch=Math.max(-1.4,Math.min(1.4,(window._segPitch??0.615)+(e.clientY-drag.y)*0.01));drag={x:e.clientX,y:e.clientY};drawSeg();};
+ cv.onmouseup=()=>drag=null;cv.onwheel=e=>{e.preventDefault();window._segZoom=Math.max(.3,Math.min(5,(window._segZoom||1)*(e.deltaY<0?1.1:.9)));drawSeg();};cv.ondblclick=()=>{window._segYaw=-0.785;window._segPitch=0.615;window._segZoom=1;drawSeg();};
 }
-$('askBtn').onclick = async () => {
-  const q = $('askInput').value.trim(); if (!q) return;
-  $('askBtn').disabled = true; $('askBtn').textContent = '思考中...';
-  try { showAnswer($('askOut'), q, await ask(q)); }
-  finally { $('askBtn').disabled = false; $('askBtn').textContent = '提问'; $('askInput').value = ''; }
-};
-$('uploadBtn').onclick = async () => {
-  const file = $('uploadInput').files[0];
-  if (!file) { $('uploadHint').textContent = '先选一个文件'; return; }
-  $('uploadBtn').disabled = true; $('uploadBtn').textContent = '入库中...';
-  try {
-    const form = new FormData(); form.append('file', file);
-    const r = await fetch('/api/upload', { method: 'POST', body: form });
-    const d = await r.json();
-    if (!r.ok) throw new Error(d.detail || '上传失败');
-    $('uploadHint').textContent = '✅ ' + d.filename + ' 已入库，知识库共 ' + d.chunks + ' 块，现在可以问它了';
-    $('status').textContent = '· 知识库 ' + d.chunks + ' 块';
-  } catch (e) { $('uploadHint').textContent = '❌ ' + e.message; }
-  finally { $('uploadBtn').disabled = false; $('uploadBtn').textContent = '上传进知识库'; }
-};
-$('askInput').onkeydown = e => { if (e.key === 'Enter') $('askBtn').click(); };
-$('researchBtn').onclick = async () => {
-  const q = $('researchInput').value.trim(); if (!q) return;
-  $('researchBtn').disabled = true;
-  let sec = 0;
-  const timer = setInterval(() => $('researchBtn').textContent = '研究中 ' + (++sec) + ' 秒', 1000);
-  $('researchProgress').innerHTML = '<div class="card" id="progressCard"></div>';
-  $('researchOut').innerHTML = '';
-  try {
-    const r = await fetch('/api/research/stream', { method: 'POST', headers: {'Content-Type': 'application/json'},
-      body: JSON.stringify({ question: q }) });
-    const reader = r.body.getReader();
-    const decoder = new TextDecoder();
-    let buf = '', d = null;
-    while (true) {
-      const { done, value } = await reader.read();
-      if (done) break;
-      buf += decoder.decode(value, { stream: true });
-      const parts = buf.split('\n\n');
-      buf = parts.pop();
-      for (const part of parts) {
-        if (!part.startsWith('data: ')) continue;
-        const ev = JSON.parse(part.slice(6));
-        if (ev.type === 'progress') $('progressCard').textContent += ev.msg + '\n';
-        if (ev.type === 'done') d = ev.result;
-        if (ev.type === 'error') throw new Error(ev.msg);
-      }
-    }
-    const ev = d.evaluation;
-    $('researchOut').innerHTML = '<div class="card"><b>子问题</b>\n' +
-      d.sub_questions.map((s, i) => (i+1) + '. ' + s).join('\n') +
-      '\n\n<b>报告</b>（' + d.source_count + ' 条资料）\n' + d.report +
-      '\n\n<b>自评</b> 覆盖度 ' + ev.coverage + '/10 · 来源 ' + ev.citation + '/10 · 深度 ' + ev.depth + '/10\n' + ev.comment +
-      '<div class="src">已保存到 ' + d.saved_to + '</div></div>';
-  } finally { clearInterval(timer); $('researchBtn').disabled = false; $('researchBtn').textContent = '开始研究'; }
-};
-const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-$('micBtn').onclick = () => {
-  if (!SR) { alert('这个浏览器不支持语音识别，请用 Chrome 或 Edge'); return; }
-  const rec = new SR();
-  rec.lang = 'zh-CN';
-  rec.onstart = () => { $('micBtn').classList.add('listening'); $('micBtn').textContent = '在听...'; };
-  rec.onend = () => { $('micBtn').classList.remove('listening'); $('micBtn').textContent = '点我说话'; };
-  rec.onresult = async e => {
-    const q = e.results[0][0].transcript;
-    $('micBtn').textContent = '思考中...';
-    const d = await ask(q);
-    showAnswer($('voiceOut'), q, d);
-    const utter = new SpeechSynthesisUtterance(d.answer.replace(/\[\d+\]/g, ''));
-    utter.lang = 'zh-CN'; utter.rate = 1.25;
-    speechSynthesis.speak(utter);
-    $('micBtn').textContent = '点我说话';
-  };
-  rec.start();
-};
-</script>
-</body>
-</html>
+async function processOneDrawing(f){if(!f)return;const stages=['0 资料完整性','1 分类提取','2 3D 构件模型','3 约束推理与组装','4 顺序演练+工序工艺','5 全流程制作动画'];$('pipeOut').innerHTML=stages.map(s=>'<div class="card">'+s+'：等待中…</div>').join('');const set=(i,t)=>{const _gal=i===2?document.getElementById('compGallery'):i===3?document.getElementById('segView'):null;const lines=String(t).split('\n');$('pipeOut').children[i].innerHTML='<b>'+stages[i]+'</b> <button class="ghost" onclick="const d=this.nextElementSibling;d.style.display=d.style.display==\'none\'?\'block\':\'none\';this.textContent=d.style.display==\'none\'?\'查看\':\'收起\'">查看</button><div style="display:'+(i===2?'block':'none')+'">'+t+'</div><div>'+lines[0]+'</div>';if(_gal)$('pipeOut').children[i].appendChild(_gal);};try{const form=new FormData();form.append('file',f);if(f.name.toLowerCase().endsWith('.pdf')){set(0,'PDF 解析中…');const r=await fetch('/api/drawing/parse',{method:'POST',body:form});const d=await r.json();if(!r.ok)throw new Error(d.detail||'解析失败');if(d.doc_type==='segment'){set(0,'识别为分段图：共 '+d.pages+' 页，DAP 图在第 '+d.dap_pages.map(p=>p.page).join('、')+' 页（'+d.dap_pages.map(p=>p.stage).join('/')+'）');set(1,'装配节点 '+d.nodes.length+' 个');set(2,'DAP 装配约束 '+d.constraints.length+' 条<details><summary>展开明细</summary>'+d.constraints.map(c=>'<div>'+c.child+' → '+c.parent+'（'+c.flow+'）</div>').join('')+'</details>');set(3,'3a 约束推理完成（'+d.constraints.length+' 条）｜3b 组装求解待 COG 定位\n判定门：通过');set(4,'顺序按 S→Q→M→G 流向推理，工序工艺待结合节点详图\n判定门：警告待核对');set(5,'分段组装动画待组装求解后生成\n判定门：未到');return;}set(0,'PDF 共 '+d.pages+' 页，'+d.components.length+' 个组件、'+d.parts.length+' 件零件（表尺寸仅参考，建模以图示尺寸为准）');set(1,'批量提取全部组件图示尺寸中…');const form2=new FormData();form2.append('file',f);const r2=await fetch('/api/component/extract_all',{method:'POST',body:form2});const all=await r2.json();if(!r2.ok)throw new Error(all.detail||'批量提取失败');window._comps=all.components;window._galDone=false;const ok=all.components.filter(c=>c.outline_mm&&c.outline_mm.length>=2).length;set(1,'已提取 '+all.components.length+' 个组件，'+ok+' 个有图示外形。检查 Agent：'+all.components.filter(c=>c.check&&c.check.verdict==='通过').length+' 通过、'+all.components.filter(c=>c.check&&c.check.verdict==='警告待核对').length+' 警告、'+all.components.filter(c=>c.check&&c.check.verdict==='不合格').length+' 不合格。'+all.components.filter(c=>c.warnings&&c.warnings.length).map(c=>'\n⚠ '+c.name.replace('BAM322P-','')+'：'+c.warnings.join('；')).join('')+'\n点组件查看模型（绿色=通过，黄色⚠=警告待核对，红色✕=不合格）：\n'+all.components.map((c,i)=>'<button class="ghost compBtn" data-i="'+i+'" style="'+(c.check&&c.check.verdict==='警告待核对'?'background:#5a4a00;color:#ffd84d;border:1px solid #ffd84d':c.check&&c.check.verdict==='不合格'?'background:#5a0000;color:#ff6b6b;border:1px solid #ff6b6b':c.check&&c.check.verdict==='通过'?'background:#06351f;color:#4ade80;border:1px solid #4ade80':'')+'">'+(c.check&&c.check.verdict==='警告待核对'?'⚠ ':c.check&&c.check.verdict==='不合格'?'✕ ':'')+c.name.replace('BAM322P-','')+' '+(c.outline_mm?c.outline_mm.join('×'):'待补')+'</button>').join(' '));const show=i=>{const d2=window._comps[i];const svg=d2.page_img?'<div style="position:relative;width:340px"><img src="'+d2.page_img+'" style="width:340px;display:block">'+'<svg viewBox="0 0 '+d2.page_size[0]+' '+d2.page_size[1]+'" style="position:absolute;inset:0;width:340px;height:100%">'+(d2.contours||[]).map((c,ci)=>{const PAL=['#e11d48','#7c3aed','#059669','#d97706','#2563eb'];const col=c.kind==='hole'?'#ffffff':PAL[(d2.parts_info||[]).findIndex(p=>p.suffix===c.suffix)>=0?(d2.parts_info||[]).findIndex(p=>p.suffix===c.suffix)%5:ci%5];const cx=c.pts.reduce((a,p)=>a+p[0],0)/c.pts.length,cy=c.pts.reduce((a,p)=>a+p[1],0)/c.pts.length;const lab=c.suffix?'<rect x="'+(cx+8)+'" y="'+(cy-22)+'" width="34" height="20" rx="4" fill="rgba(255,255,255,.92)" stroke="'+col+'"/><text x="'+(cx+25)+'" y="'+(cy-7)+'" fill="'+col+'" font-size="14" font-weight="bold" text-anchor="middle">'+c.suffix+'</text>':'';if(c.kind==='stiffener')return '<line x1="'+c.pts[0][0]+'" y1="'+c.pts[0][1]+'" x2="'+c.pts[1][0]+'" y2="'+c.pts[1][1]+'" stroke="'+col+'" stroke-width="5"/>'+lab;return '<polygon points="'+c.pts.map(p=>p.join(',')).join(' ')+'" fill="'+col+(c.kind==='hole'?'ee':'33')+'" stroke="'+col+'" stroke-width="2.5"/>'+lab;}).join('')+(d2.thickness_dirs||[]).map(t=>'<line x1="'+t.line[0]+'" y1="'+t.line[1]+'" x2="'+t.line[2]+'" y2="'+t.line[3]+'" stroke="#2f7bff" stroke-width="3"/><circle cx="'+t.line[2]+'" cy="'+t.line[3]+'" r="4" fill="#2f7bff"/>').join('')+'</svg>'+'</div>叠加原图：每件零件一种颜色并标件号（A1/K1/K2/S1），白色=开孔，蓝线=板厚符号；重合=形状相符，错位=提取错误<br>':'';set(2,svg+d2.name+'｜方法 '+d2.method+'｜可信度 '+d2.confidence+'\n外形 '+JSON.stringify(d2.outline_mm)+'mm｜板厚 '+d2.thickness_mm+'mm\n板厚方向：'+((d2.thickness_dirs||[]).map(t=>t.suffix+' '+t.direction).join('、')||'未识别')+'（蓝线为板厚符号）\n销账：'+(d2.checklist||[]).map(c=>c.suffix+(c.status==='已生成'?' OK '+c.source:' MISSING')).join('、')+((d2.warnings||[]).length?'\n⚠ 检查Agent判定：'+d2.warnings.join('；'):'')+((d2.check&&d2.check.weight_compare)?'\n重量比对：'+d2.check.weight_compare.map(w=>w.suffix+' 模型'+w.model_kg+'kg/表'+w.ref_kg+'kg ('+(w.dev_pct>0?'+':'')+w.dev_pct+'%)').join('、'):'')+'\n对件：零件表 '+(d2.expected_count||0)+' 件（'+(d2.parts_info||[]).map(p=>p.suffix).join('、')+'）｜已生成 '+(d2.generated_count||0)+' 件'+((d2.generated_count||0)>=(d2.expected_count||0)?'，件数对齐':'，缺件待拆分')+((d2.missing_parts||[]).length?'｜对件补生成 '+(d2.missing_parts||[]).join('、'):'')+((d2.related_pages||[]).length>1?'｜同组件关联页 '+(d2.related_pages||[]).join(','):'')+'\n加工特征 '+((d2.features||[]).map(f=>f.type+(f.ratio?' '+f.ratio:'')).join('、')||'无')+'\n标注 '+d2.dims.map(x=>x.value_mm).join(', ')+'\n切到「分段装配动画」查看模型，可拖动旋转/滚轮缩放');set(3,(d2.plan?d2.plan.steps.map((s,i)=>(i+1)+'. '+s.action+'（'+s.weld+'）').join('\n'):'无'));set(4,(d2.process_reqs||[]).map(r=>'工序'+r.step+' '+r.action+'\n技术：'+r['技术']+'\n安全：'+r['安全']+'\n质量：'+r['质量']+'\n精度：'+r['精度']).join('\n\n'));set(5,'动画已载入，切到「分段装配动画」播放，拖动旋转查看板厚拉伸');if(d2.plan){plan=d2.plan;go(0);}if(!window._galDone){window._galDone=true;renderGallery(window._comps);}};document.querySelectorAll('.compBtn').forEach(b=>b.onclick=()=>show(+b.dataset.i));window._showComp=show;let bar=document.getElementById('compBar');if(!bar){bar=document.createElement('div');bar.id='compBar';bar.style.cssText='display:flex;gap:8px;align-items:center;margin:8px 0';$('animCanvas').parentNode.insertBefore(bar,$('animCanvas'));}bar.innerHTML='<button class="ghost" id="compPrev">◀ 上一个组件</button><select id="compSel" style="background:#14181d;color:#eceff3;border:1px solid #333;padding:8px;border-radius:8px">'+all.components.map((c,i)=>'<option value="'+i+'">'+c.name.replace('BAM322P-','')+'</option>').join('')+'</select><button class="ghost" id="compNext">下一个组件 ▶</button><span style="color:#8a929c;font-size:13px">画布拖动旋转 · 滚轮缩放 · Shift拖动平移 · 双击复位</span>';let cur=0;const goComp=i=>{cur=(i+all.components.length)%all.components.length;$('compSel').value=cur;show(cur);};$('compPrev').onclick=()=>goComp(cur-1);$('compNext').onclick=()=>goComp(cur+1);$('compSel').onchange=e=>goComp(+e.target.value);if(all.components.length)show(0);return;}set(0,'视觉模型识别中…');const r=await fetch('/api/plan/image',{method:'POST',body:form});const d=await r.json();if(!r.ok)throw new Error(d.detail||'识别失败');set(0,JSON.stringify(d.info,null,1));set(1,(d.components||[]).map(c=>c.name+'｜'+c.type+'｜'+c.size.join('×')+'m｜'+c.weight_kg+'kg｜'+c.features.join(',')).join('\n')+'\n构件总数 '+(d.components||[]).length+'，总重 '+(d.components||[]).reduce((a,c)=>a+c.weight_kg,0).toFixed(1)+' kg'); set(2,'约束 '+(d.constraints||[]).length+' 条（焊接/包含/对齐），验算'+((d.constraint_errors||[]).length?'不通过：\n'+d.constraint_errors.join('\n'):'全部通过')); set(3,d.plan.steps.map((s,i)=>(i+1)+'. '+s.action).join('\n'));set(4,d.plan.steps.map((s,i)=>(i+1)+'. 焊缝：'+s.weld+'；要点：'+s.note).join('\n'));plan=d.plan;set(5,'动画已生成，切到「分段装配动画」播放打卡');go(0);}catch(e){set(0,'出错了：'+e.message);}};
+// 系统管理
+async function loadSystem(){try{const[docs,st]=await Promise.all([fetch('/api/docs').then(r=>r.json()),fetch('/api/status').then(r=>r.json())]);const u=st.usage||{};let html='<div class="card"><b>运行状态</b>\n知识库 '+st.chunks+' 块 · 模型调用 '+(u.calls||0)+' 次 · Token '+((u.prompt_tokens||0)+(u.completion_tokens||0)).toLocaleString()+'\n模型策略：DeepSeek 主力，Gemini 兜底，每模型最多试 2 次</div>';html+='<div class="card"><b>知识库文档</b>（'+docs.docs.length+' 个）\n'+(docs.docs.join('\n')||'暂无')+'</div>';$('sysOut').innerHTML=html;}catch(e){$('sysOut').innerHTML='<div class="card">加载失败：'+e.message+'</div>';}}
+$('sysRefresh').onclick=loadSystem;
+$('sysRebuild').onclick=async()=>{const d=await(await fetch('/api/rebuild',{method:'POST'})).json();alert('索引已重建，共 '+d.chunks+' 块');loadSystem();loadStatus();};
+
+// 持久化：上传文件存 IndexedDB，刷新自动恢复识别；清空任务才删除
+function _idb(){return new Promise((res,rej)=>{const r=indexedDB.open('drawingStore',1);r.onupgradeneeded=()=>r.result.createObjectStore('files');r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error);});}
+async function saveFiles(files){try{const items=[];for(const f of files)items.push({name:f.name,type:f.type,buf:await f.arrayBuffer()});const db=await _idb();await new Promise((res,rej)=>{const tx=db.transaction('files','readwrite');const st=tx.objectStore('files');st.clear();items.forEach((it,i)=>st.put(it,i));tx.oncomplete=res;tx.onerror=()=>rej(tx.error);});}catch(e){console.error('saveFiles',e);}}
+async function loadFiles(){try{const db=await _idb();return await new Promise(res=>{const out=[];const cur=db.transaction('files').objectStore('files').openCursor();cur.onsuccess=()=>{const c=cur.result;if(c){out.push(new File([c.value.buf],c.value.name,{type:c.value.type}));c.continue();}else res(out);};cur.onerror=()=>res([]);});}catch(e){return[];}}
+async function clearFiles(){try{const db=await _idb();db.transaction('files','readwrite').objectStore('files').clear();}catch(e){}}
+async function handleFiles(files){saveFiles(files);if(!files.length)return;$('drawingCount').textContent='已上传 '+files.length+' 份';$('fileRegistry').innerHTML='<div class="card"><b>图纸登记</b>'+files.map(f=>'<div>'+f.name+'｜判定中…</div>').join('')+'</div>';window._reg={};
+let segs=[],subs=[];
+for(const f of files){if(f.name.toLowerCase().endsWith('.pdf')){const form=new FormData();form.append('file',f);
+const r=await fetch('/api/drawing/parse',{method:'POST',body:form});const d=await r.json();
+if(d.doc_type==='segment'){segs.push({f,d});window._reg[files.indexOf(f)]='分段DAP图｜DAP页 '+d.dap_pages.map(p=>p.page).join(',')+'｜节点 '+d.nodes.length+'｜约束 '+d.constraints.length;}else{subs.push(f);window._reg[files.indexOf(f)]='小组图｜'+d.pages+'页｜组件 '+d.components.length+'｜零件 '+d.parts.length;}}else subs.push(f);}
+const _col=(title,items)=>'<div style="flex:1;min-width:280px"><b>'+title+'（'+items.length+' 份）</b>'+(items.map(({f,i})=>'<div>'+f.name+'｜'+(window._reg[i]||'图片')+'</div>').join('')||'<div>未上传</div>')+'</div>';
+const _all=files.map((f,i)=>({f,i}));
+$('fileRegistry').innerHTML='<div class="card"><b>图纸登记（'+files.length+' 份）</b><div style="display:flex;gap:24px;flex-wrap:wrap">'+_col('小组图',_all.filter(({i})=>(window._reg[i]||'').startsWith('小组')))+_col('分段DAP图',_all.filter(({i})=>(window._reg[i]||'').startsWith('分段')))+'</div></div>';if(subs.length)await processOneDrawing(subs[0]);
+for(const seg of segs){const d=seg.d;const note='\n3a 约束推理：分段图 DAP 装配关系 '+d.constraints.length+' 条（谁装进谁/流向/COG）\n3b 组装求解：组件按COG摆进分段坐标（见下方组装视图）\n判定门：3a通过，3b警告待核对（COG绝对坐标定位，朝向按装配朝向标注+类型推理待确认）\n【约束明细】\n'+d.constraints.map(c=>c.child+' → '+c.parent+'（'+c.flow+'）').join('\n');
+if(subs.length){const card=$('pipeOut').children[3];card.innerHTML+=note;renderSegment(window._comps,d);}else await processOneDrawing(seg.f);}}
+function showPending(){const fs=window._allFiles||[];$('drawingCount').textContent=fs.length?'已上传 '+fs.length+' 份，待启动':'';$('drawingStart').disabled=!fs.length;$('fileRegistry').innerHTML=fs.length?'<div class="card"><b>图纸登记（'+fs.length+' 份，待启动）</b>'+fs.map(f=>'<div>'+f.name+'</div>').join('')+'<div class="hint">确认无误后点「启动六阶段管线」开始识别；可继续上传追加。</div></div>':'';}
+$('drawingInput2').onchange=()=>{window._allFiles=[...(window._allFiles||[]),...$('drawingInput2').files];saveFiles(window._allFiles);showPending();$('drawingInput2').value='';};
+$('drawingStart').onclick=async()=>{if(!(window._allFiles||[]).length)return;$('drawingStart').disabled=true;$('drawingStart').textContent='管线运行中…';try{await handleFiles(window._allFiles);}finally{$('drawingStart').disabled=false;$('drawingStart').textContent='重新启动六阶段管线';}};
+loadFiles().then(fs=>{if(fs.length){window._allFiles=fs;showPending();}});
+</script></body></html>
